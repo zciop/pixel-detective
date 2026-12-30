@@ -75,7 +75,7 @@ Playwright E2E가 데스크톱(1440×900)·모바일(390×844)에서 다음을 �
 - 결과 복사(clipboard 경로 + 폴백 경로), 깨진 저장소 복구
 - 콘솔 에러 0 · 페이지 에러 0 · 외부 요청 0, 가로 넘침 0, 핫스팟 터치 영역
 
-결과는 `test-results.json`, 스크린샷은 `downloads/pixel-detective-shots/`에 저장됩니다(스크립트는 저장소 기준 두 단계 위 폴더를 사용).
+결과는 `test-results.json`, 스크린샷은 `test-artifacts/screenshots/`에 저장됩니다(`PIXEL_DETECTIVE_SHOTS_DIR` 환경변수로 경로를 바꿀 수 있어요).
 
 ## 🛠️ 구조
 
