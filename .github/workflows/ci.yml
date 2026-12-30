@@ -1,0 +1,47 @@
+name: CI — static checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  static-checks:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Single-file game static checks
+        run: |
+          set -euo pipefail
+          test -f index.html
+          test -f README.md
+          test -f LICENSE
+          test -f test_e2e.py
+
+          echo "External asset references (must be 0):"
+          if grep -nE '<(script|link|img)[^>]+(src|href)="https?://' index.html; then
+            echo "::error::external asset reference found"
+            exit 1
+          fi
+
+          grep -q 'id="screen-title"' index.html
+          grep -q 'id="screen-game"' index.html
+          grep -q 'id="screen-solved"' index.html
+          grep -q 'pixel-detective.v1' index.html
+          grep -q 'Content-Security-Policy' index.html
+
+          cases=$(grep -c "^  id: 'case-" index.html)
+          clues=$(grep -c "id:'c[123]'" index.html)
+          echo "cases=$cases clues=$clues"
+          test "$cases" -eq 9
+          test "$clues" -eq 27
+
+          echo "OK — single-file game static checks passed"
+          wc -c index.html
+          sha256sum index.html
