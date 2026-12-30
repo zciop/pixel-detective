@@ -1,0 +1,2064 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>픽셀 수사대 — AI가 그린 사진 속 모순을 찾아라</title>
+<meta name="description" content="AI가 그린 사진 속 숨은 모순 세 가지를 찾아 사건을 해결하는 짧은 추리 게임. 설치 없이 브라우저에서 바로 즐겨요.">
+<meta name="theme-color" content="#f6eedd">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'">
+<meta property="og:title" content="픽셀 수사대 — 사진 속 모순을 찾아라">
+<meta property="og:description" content="AI가 그린 사진 속 숨은 모순 세 가지를 찾아 사건을 해결하는 짧은 추리 게임.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%231f2a44'/%3E%3Ccircle cx='27' cy='27' r='15' fill='%23f6e2b3' stroke='%23d99a2b' stroke-width='5'/%3E%3Cline x1='38' y1='38' x2='52' y2='52' stroke='%23d99a2b' stroke-width='7' stroke-linecap='round'/%3E%3C/svg%3E">
+<style>
+:root{
+  --paper:#f6eedd;
+  --paper-deep:#eddfc4;
+  --card:#fffaf0;
+  --card-2:#fbf3e3;
+  --ink:#202a44;
+  --ink-soft:#5a6480;
+  --ink-faint:#8d94a8;
+  --terracotta:#c4553b;
+  --terracotta-deep:#a33e27;
+  --mustard:#d99a2b;
+  --mustard-soft:#f5e2b5;
+  --sage:#5f7d63;
+  --shadow-1:0 12px 28px rgba(70,45,18,.12), 0 2px 6px rgba(70,45,18,.08);
+  --shadow-2:0 20px 46px rgba(70,45,18,.18), 0 3px 8px rgba(70,45,18,.10);
+  --serif:"AppleMyungjo","Nanum Myeongjo","Noto Serif CJK KR","Noto Serif KR","Batang",Georgia,serif;
+  --sans:"Pretendard","Apple SD Gothic Neo","Noto Sans CJK KR","Noto Sans KR","Malgun Gothic",system-ui,sans-serif;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;padding:0;min-height:100vh;overflow-x:hidden;
+  font-family:var(--sans);color:var(--ink);
+  background-color:var(--paper);
+  background-image:
+    radial-gradient(1100px 620px at 12% -8%, rgba(255,248,232,.95) 0%, rgba(255,248,232,0) 62%),
+    radial-gradient(900px 560px at 102% 0%, rgba(246,222,178,.75) 0%, rgba(246,222,178,0) 58%),
+    linear-gradient(180deg,#f6eedd 0%,#f0e2c8 100%);
+}
+body::after{
+  content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opacity:.5;
+  background-image:radial-gradient(rgba(120,86,40,.08) 1px, transparent 1.3px);
+  background-size:6px 6px;
+}
+button{font-family:inherit;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--mustard);outline-offset:3px}
+[hidden]{display:none!important}
+.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+
+.app{max-width:1240px;margin:0 auto;padding:24px clamp(16px,3vw,40px) 52px}
+.screen{display:none}
+.screen.active{display:block;animation:fadeUp .34s ease both}
+@keyframes fadeUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+
+/* ───────── Title screen ───────── */
+.masthead{display:flex;align-items:center;justify-content:space-between;gap:26px;padding:14px 0 6px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:18px;min-width:0}
+.brand-mark{width:76px;height:76px;border-radius:22px;background:var(--ink);display:grid;place-items:center;box-shadow:var(--shadow-1);flex:none;transform:rotate(-4deg)}
+.brand-mark svg{width:50px;height:50px;display:block}
+.brand-kicker{margin:0 0 3px;font-size:12px;letter-spacing:.34em;font-weight:800;color:var(--terracotta)}
+.brand-text h1{margin:0;font-family:var(--serif);font-weight:800;font-size:clamp(42px,5.4vw,68px);line-height:1.02;letter-spacing:-.03em;color:var(--ink)}
+.masthead-tagline{margin:0;font-size:16px;line-height:1.72;color:var(--ink-soft);text-align:right;max-width:430px}
+.masthead-tagline strong{color:var(--terracotta);font-weight:800}
+
+.desk-head{display:flex;align-items:flex-end;justify-content:space-between;gap:14px;margin:22px 0 16px;flex-wrap:wrap}
+.desk-kicker{margin:0 0 2px;font-size:11px;font-weight:800;letter-spacing:.26em;color:var(--terracotta)}
+.desk-head h2{margin:0;font-family:var(--serif);font-size:30px;font-weight:800;letter-spacing:-.02em;line-height:1.15}
+.record-summary{margin:0;background:var(--card);padding:10px 18px;border-radius:999px;font-weight:700;font-size:14px;color:var(--ink-soft);box-shadow:var(--shadow-1)}
+.record-summary strong{color:var(--terracotta-deep);font-weight:800}
+
+.case-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 24px}
+.case-card{
+  position:relative;display:flex;flex-direction:column;gap:10px;
+  padding:12px 12px 16px;text-align:left;border:none;border-radius:20px;
+  background:var(--card);color:inherit;cursor:pointer;
+  box-shadow:var(--shadow-1);
+  transition:transform .2s ease, box-shadow .2s ease;
+}
+.case-card:nth-child(3n+1){transform:rotate(-.6deg)}
+.case-card:nth-child(3n+2){transform:rotate(.4deg)}
+.case-card:nth-child(3n){transform:rotate(-.15deg)}
+.case-card:hover,.case-card:focus-visible{transform:translateY(-5px) rotate(0deg);box-shadow:var(--shadow-2);z-index:2}
+.case-preview{position:relative;border-radius:12px;overflow:hidden;aspect-ratio:10/7;background:#e9dcc2;box-shadow:inset 0 0 0 1px rgba(32,42,68,.08)}
+.case-preview svg{width:100%;height:100%;display:block}
+.case-no{margin:4px 6px 0;font-size:12px;font-weight:800;letter-spacing:.2em;color:var(--terracotta)}
+.case-title{margin:0 6px;font-family:var(--serif);font-size:25px;font-weight:800;letter-spacing:-.02em;line-height:1.25}
+.case-tagline{margin:0 6px;font-size:14px;line-height:1.55;color:var(--ink-soft)}
+.case-record{margin:2px 6px 0;display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:13px;font-weight:700;color:var(--ink-soft)}
+.record-stars{letter-spacing:2px;color:var(--mustard);font-size:15px}
+.record-stars .off{color:rgba(32,42,68,.18)}
+.record-best{font-variant-numeric:tabular-nums}
+.case-seal{
+  position:absolute;top:10px;right:10px;z-index:2;
+  border:2.5px double var(--terracotta);color:var(--terracotta);background:rgba(255,250,240,.92);
+  font-family:var(--serif);font-weight:800;font-size:13px;letter-spacing:.1em;
+  padding:6px 10px 7px;border-radius:999px;transform:rotate(8deg);
+  box-shadow:0 2px 6px rgba(0,0,0,.14);
+}
+
+.howto{margin-top:34px;background:rgba(255,250,240,.78);border-radius:22px;padding:22px 26px 16px;box-shadow:var(--shadow-1)}
+.howto h3{margin:0 0 14px;font-family:var(--serif);font-size:21px;font-weight:800}
+.howto-list{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.howto-list li{display:flex;gap:12px;align-items:flex-start}
+.howto-num{flex:none;width:30px;height:30px;border-radius:50%;background:var(--mustard-soft);color:#6b4a12;font-family:var(--serif);font-weight:800;display:grid;place-items:center;border:1.5px solid rgba(140,96,20,.25)}
+.howto-list strong{font-size:15px;line-height:1.4}
+.howto-list p{margin:4px 0 0;font-size:13.5px;line-height:1.58;color:var(--ink-soft)}
+.btn-link{margin-top:14px;background:none;border:none;padding:10px 4px;min-height:44px;color:var(--ink-soft);font-size:13px;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.btn-link.confirm{color:var(--terracotta);font-weight:800;text-decoration:none}
+.title-foot{text-align:center;color:var(--ink-faint);font-size:13px;margin-top:22px;line-height:1.6}
+
+/* ───────── Game screen ───────── */
+.game-bar{display:flex;align-items:center;gap:16px;padding:8px 0 16px;flex-wrap:wrap}
+.btn-ghost{
+  min-height:46px;padding:0 18px;border-radius:999px;border:1.5px solid rgba(32,42,68,.18);
+  background:rgba(255,250,240,.78);color:var(--ink);font-size:15px;font-weight:700;cursor:pointer;
+  display:inline-flex;align-items:center;justify-content:center;gap:6px;
+  transition:background .15s ease, transform .15s ease;
+}
+.btn-ghost:hover{background:var(--card)}
+.game-title{flex:1;min-width:0}
+.case-chip{margin:0;font-size:12px;letter-spacing:.2em;font-weight:800;color:var(--terracotta)}
+.game-title h2{margin:2px 0 0;font-family:var(--serif);font-size:clamp(24px,2.6vw,32px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.game-stats{display:flex;gap:10px}
+.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;background:var(--card);border-radius:16px;padding:8px 18px;min-height:58px;box-shadow:var(--shadow-1)}
+.stat-label{font-size:11px;letter-spacing:.12em;font-weight:700;color:var(--ink-soft)}
+.stat-value{font-family:var(--serif);font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;line-height:1.15;color:var(--ink)}
+.hearts{display:flex;gap:4px;margin-top:2px}
+.hearts svg{width:24px;height:24px;display:block}
+.hearts .heart-on{fill:var(--terracotta)}
+.hearts .heart-off{fill:rgba(32,42,68,.13)}
+.hearts.pulse{animation:heartPulse .42s ease}
+@keyframes heartPulse{0%{transform:scale(1)}35%{transform:scale(1.22)}100%{transform:scale(1)}}
+
+.game-main{display:grid;grid-template-columns:minmax(0,1fr) 336px;gap:26px;align-items:start}
+.photo-frame{position:relative;background:#fffdf8;padding:12px;border-radius:18px;box-shadow:var(--shadow-2)}
+.photo-frame.shake{animation:shake .42s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}18%{transform:translateX(-7px)}36%{transform:translateX(6px)}54%{transform:translateX(-5px)}72%{transform:translateX(4px)}88%{transform:translateX(-2px)}}
+.scene-wrap{border-radius:10px;overflow:hidden;background:#e7d9be}
+.scene-wrap svg{display:block;width:100%;height:auto;user-select:none;-webkit-user-select:none;touch-action:manipulation}
+.scene-svg text{font-family:var(--serif)}
+.scene-svg text.mono{font-family:"DejaVu Sans Mono",Consolas,"Courier New",monospace}
+.hotspot{cursor:zoom-in;outline:none}
+.hotspot:focus-visible{stroke:var(--mustard);stroke-width:5;stroke-dasharray:10 8;fill:rgba(217,154,43,.14)}
+
+.tape{position:absolute;width:96px;height:26px;z-index:4;pointer-events:none;opacity:.92;box-shadow:0 1px 2px rgba(0,0,0,.08)}
+.tape-a{top:-12px;left:38px;transform:rotate(-5deg);background:repeating-linear-gradient(45deg, rgba(217,154,43,.62) 0 8px, rgba(243,220,158,.62) 8px 16px)}
+.tape-b{top:-12px;right:38px;transform:rotate(4deg);background:repeating-linear-gradient(-45deg, rgba(196,85,59,.5) 0 8px, rgba(244,208,186,.58) 8px 16px)}
+
+.stamp{
+  position:absolute;left:50%;top:46%;z-index:5;pointer-events:none;
+  transform:translate(-50%,-50%) rotate(-8deg) scale(.6);opacity:0;
+  font-family:var(--serif);font-weight:900;font-size:clamp(30px,4.6vw,56px);letter-spacing:.06em;
+  color:var(--terracotta);border:5px double var(--terracotta);border-radius:14px;
+  padding:4px 26px 10px;background:rgba(255,248,235,.9);white-space:nowrap;
+  box-shadow:0 6px 18px rgba(163,62,39,.18);
+}
+.stamp.show{animation:stampPop 1.2s cubic-bezier(.2,.9,.3,1) both}
+@keyframes stampPop{
+  0%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(2.2)}
+  18%{opacity:1;transform:translate(-50%,-50%) rotate(-8deg) scale(.92)}
+  32%{transform:translate(-50%,-50%) rotate(-8deg) scale(1)}
+  78%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-50%) rotate(-8deg) scale(1.02)}
+}
+
+.found-mark{pointer-events:none}
+.miss-mark{pointer-events:none;animation:missFade .7s ease forwards}
+@keyframes missFade{0%{opacity:1}70%{opacity:1}100%{opacity:0}}
+.hint-ring{fill:none;stroke:#d99a2b;stroke-width:6;stroke-dasharray:14 12;stroke-linecap:round;pointer-events:none;animation:hintSpin 5.5s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes hintSpin{to{transform:rotate(360deg)}}
+
+.photo-caption{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:14px 8px 0;flex-wrap:wrap}
+.case-brief{margin:0;font-size:15px;line-height:1.6;color:var(--ink-soft);max-width:56ch}
+.btn-hint{
+  min-height:50px;padding:0 22px;border-radius:999px;border:1.5px solid rgba(122,86,20,.28);
+  background:var(--mustard-soft);color:#5b3d0e;font-size:16px;font-weight:800;cursor:pointer;
+  display:inline-flex;align-items:center;gap:8px;box-shadow:0 6px 14px rgba(140,96,20,.16);
+  transition:transform .15s ease, box-shadow .15s ease, opacity .15s ease;
+}
+.btn-hint:hover:not(:disabled){transform:translateY(-2px);box-shadow:0 9px 18px rgba(140,96,20,.22)}
+.btn-hint:disabled{opacity:.55;cursor:default}
+.btn-hint svg{width:20px;height:20px;display:block}
+.hint-count{display:inline-grid;place-items:center;min-width:26px;height:26px;padding:0 5px;border-radius:999px;background:#fff7e2;color:#6b4a12;font-family:var(--serif);font-size:15px;font-weight:800}
+.game-status{min-height:24px;margin:10px 8px 0;font-size:15px;font-weight:700;line-height:1.5;color:var(--terracotta-deep)}
+.game-status.info{color:var(--ink-soft)}
+
+.case-notes{background:var(--card);border-radius:20px;padding:22px 20px 18px;box-shadow:var(--shadow-1);position:relative}
+.notes-kicker{margin:0;font-size:11px;font-weight:800;letter-spacing:.24em;color:var(--terracotta)}
+.case-notes h3{margin:4px 0 0;font-family:var(--serif);font-size:23px;font-weight:800;display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.found-count{font-family:var(--sans);font-size:14px;font-weight:800;color:var(--ink-soft);letter-spacing:.04em}
+.clue-list{list-style:none;margin:16px 0 0;padding:0;display:flex;flex-direction:column;gap:10px}
+.clue-slot{display:flex;gap:12px;padding:13px;border-radius:14px;background:rgba(32,42,68,.05);transition:background .25s ease}
+.clue-slot .num{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:rgba(32,42,68,.1);color:var(--ink-faint);font-family:var(--serif);font-weight:800;font-size:16px}
+.clue-slot .slot-body{min-width:0}
+.slot-tag{margin:0;font-size:11px;font-weight:800;letter-spacing:.14em;color:var(--ink-faint)}
+.slot-title{margin:2px 0 0;font-size:15.5px;font-weight:800;line-height:1.35;color:var(--ink-soft)}
+.slot-desc{margin:4px 0 0;font-size:13.5px;line-height:1.6;color:var(--ink-soft);overflow-wrap:anywhere}
+.clue-slot.found{background:#fff0d8;box-shadow:inset 0 0 0 1.5px rgba(196,85,59,.25)}
+.clue-slot.found .num{background:var(--terracotta);color:#fff7e8}
+.clue-slot.found .slot-tag{color:var(--terracotta-deep)}
+.clue-slot.found .slot-title{color:var(--ink)}
+.clue-slot.just-found{animation:slotPop .45s ease}
+@keyframes slotPop{0%{transform:scale(.96)}55%{transform:scale(1.025)}100%{transform:scale(1)}}
+.notes-tip{margin:16px 0 0;font-size:12.5px;line-height:1.6;color:var(--ink-faint)}
+
+/* ───────── Solved / Failed sheets ───────── */
+.file-sheet{max-width:780px;margin:6px auto 0;background:var(--card);border-radius:24px;padding:38px 44px 30px;box-shadow:var(--shadow-2);position:relative}
+.sheet-stamp{
+  position:absolute;top:24px;right:34px;transform:rotate(9deg);
+  font-family:var(--serif);font-weight:900;font-size:30px;letter-spacing:.08em;line-height:1;
+  color:var(--terracotta);border:4px double var(--terracotta);border-radius:12px;
+  padding:5px 16px 8px;opacity:.92;background:rgba(255,250,240,.6);
+}
+.failed-stamp{color:var(--ink-soft);border-color:var(--ink-soft)}
+.sheet-kicker{margin:0;font-size:12px;font-weight:800;letter-spacing:.22em;color:var(--terracotta);padding-right:110px}
+.file-sheet h2{margin:6px 0 0;font-family:var(--serif);font-size:clamp(30px,4vw,42px);font-weight:800;letter-spacing:-.02em;line-height:1.2}
+.solved-lede{margin:8px 0 0;font-size:15.5px;color:var(--ink-soft);line-height:1.62;max-width:56ch}
+.verdict{margin-top:22px;display:flex;align-items:center;gap:18px;flex-wrap:wrap}
+.stars-big{display:flex;gap:6px;align-items:flex-end}
+.stars-big svg{width:54px;height:54px;display:block}
+.stars-big .star-on{fill:var(--mustard);filter:drop-shadow(0 3px 4px rgba(120,80,10,.25))}
+.stars-big .star-off{fill:rgba(32,42,68,.12)}
+.stars-big svg:nth-child(2){transform:translateY(-5px)}
+.star-text{margin:0;font-family:var(--serif);font-size:22px;font-weight:800}
+.solved-meta{margin-top:18px;display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;font-size:14.5px;color:var(--ink-soft)}
+.solved-meta strong{color:var(--ink);font-weight:800;font-family:var(--serif);font-size:17px;font-variant-numeric:tabular-nums}
+.best-tag{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:var(--mustard-soft);color:#6b4a12;font-weight:800;font-size:12.5px}
+.best-tag.plain{background:rgba(32,42,68,.07);color:var(--ink-soft)}
+.evidence-head{margin:26px 0 0;font-family:var(--serif);font-size:19px;font-weight:800}
+.evidence-list{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-direction:column;gap:12px}
+.evidence-item{display:flex;gap:14px;padding:14px 16px;background:rgba(32,42,68,.045);border-radius:16px}
+.evidence-item .seal{flex:none;width:34px;height:34px;border-radius:50%;background:var(--terracotta);color:#fff7e8;display:grid;place-items:center;font-family:var(--serif);font-weight:800;font-size:16px;box-shadow:0 0 0 3px rgba(196,85,59,.18)}
+.evidence-item h4{margin:0;font-size:15.5px;font-weight:800;line-height:1.42}
+.evidence-item h4 span{color:var(--terracotta-deep);font-size:12px;letter-spacing:.1em;margin-right:8px}
+.evidence-item p{margin:4px 0 0;font-size:13.5px;line-height:1.62;color:var(--ink-soft)}
+.sheet-actions{margin-top:26px;display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.btn-primary{
+  min-height:54px;padding:0 26px;border-radius:999px;border:none;background:var(--terracotta);color:#fff8ea;
+  font-size:16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  box-shadow:0 10px 20px rgba(196,85,59,.3);transition:transform .15s ease, box-shadow .15s ease, background .15s ease;
+}
+.btn-primary:hover{background:var(--terracotta-deep);transform:translateY(-2px)}
+.btn-primary svg{width:20px;height:20px;display:block}
+.btn-secondary{
+  min-height:54px;padding:0 24px;border-radius:999px;border:none;background:var(--ink);color:#fff8ea;
+  font-size:16px;font-weight:800;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  box-shadow:0 10px 20px rgba(32,42,68,.22);transition:transform .15s ease;
+}
+.btn-secondary:hover{transform:translateY(-2px)}
+.btn-primary:active,.btn-secondary:active,.btn-ghost:active,.btn-hint:active:not(:disabled){transform:scale(.97)}
+.sheet-foot{margin:22px 0 0;font-size:12.5px;color:var(--ink-faint);letter-spacing:.04em}
+.failed-found{margin:16px 0 0;font-size:15px;font-weight:700;color:var(--ink-soft)}
+
+.toast{
+  position:fixed;left:50%;bottom:26px;z-index:60;transform:translate(-50%,20px);
+  background:var(--ink);color:#fff7e8;padding:13px 22px;border-radius:999px;
+  font-size:14.5px;font-weight:700;box-shadow:0 12px 28px rgba(20,26,44,.35);
+  opacity:0;pointer-events:none;transition:opacity .2s ease, transform .2s ease;
+  max-width:calc(100vw - 32px);text-align:center;
+}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+/* ───────── Responsive ───────── */
+@media (max-width:1080px){
+  .case-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .game-main{grid-template-columns:minmax(0,1fr) 290px}
+}
+@media (max-width:880px){
+  .masthead{flex-direction:column;align-items:flex-start;gap:14px;padding-top:6px}
+  .masthead-tagline{text-align:left}
+  .howto-list{grid-template-columns:1fr}
+  .game-main{grid-template-columns:1fr}
+}
+@media (max-width:640px){
+  .app{padding:14px 12px 40px}
+  .brand{gap:12px}
+  .brand-mark{width:58px;height:58px;border-radius:18px}
+  .brand-mark svg{width:38px;height:38px}
+  .brand-text h1{font-size:40px}
+  .brand-kicker{font-size:10px;letter-spacing:.26em}
+  .masthead-tagline{font-size:14.5px}
+  .desk-head{flex-direction:column;align-items:flex-start;gap:10px;margin:18px 0 12px}
+  .desk-head h2{font-size:26px}
+  .record-summary{font-size:13px;padding:8px 14px}
+  .case-grid{grid-template-columns:1fr;gap:18px}
+  .case-title{font-size:23px}
+  .howto{padding:18px 18px 12px}
+  .game-bar{gap:10px;padding:2px 0 12px}
+  .btn-ghost{order:1}
+  .game-title{order:2;flex:1 1 160px}
+  .game-stats{order:3;flex:1 1 100%;justify-content:space-between}
+  .stat{flex:1;flex-direction:row;gap:10px;min-height:48px;padding:6px 14px}
+  .stat-label{font-size:10.5px}
+  .stat-value{font-size:21px}
+  .hearts svg{width:22px;height:22px}
+  .photo-frame{padding:6px;border-radius:16px}
+  .tape{width:64px;height:20px}
+  .tape-a{left:20px;top:-10px}
+  .tape-b{right:20px;top:-10px}
+  .photo-caption{padding:12px 4px 0;gap:10px}
+  .case-brief{font-size:14px;flex:1 1 100%}
+  .btn-hint{min-height:50px;flex:1 1 100%;justify-content:center}
+  .game-status{margin:8px 4px 0;font-size:14px}
+  .case-notes{padding:18px 16px 16px;border-radius:18px}
+  .clue-slot{padding:12px}
+  .file-sheet{padding:26px 18px 22px;border-radius:20px;margin-top:2px}
+  .sheet-stamp{font-size:22px;top:14px;right:14px;padding:3px 10px 5px}
+  .sheet-kicker{padding-right:84px}
+  .file-sheet h2{margin-top:8px}
+  .stars-big svg{width:44px;height:44px}
+  .star-text{font-size:18px}
+  .sheet-actions{flex-direction:column;align-items:stretch}
+  .sheet-actions button{width:100%}
+  .evidence-item{padding:12px 13px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+
+</style>
+</head>
+<body>
+<div id="app" class="app">
+
+  <!-- ───────── Title screen ───────── -->
+  <section id="screen-title" class="screen active" aria-labelledby="title-heading">
+    <header class="masthead">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none"><circle cx="27" cy="27" r="16" fill="#f6e2b3" stroke="#d99a2b" stroke-width="5"/><path d="M27 19a8 8 0 0 0-8 8" stroke="#fffaf0" stroke-width="3" stroke-linecap="round"/><path d="M39.5 39.5 54 54" stroke="#d99a2b" stroke-width="7" stroke-linecap="round"/></svg>
+        </span>
+        <div class="brand-text">
+          <p class="brand-kicker">PIXEL DETECTIVE</p>
+          <h1 id="title-heading">픽셀 수사대</h1>
+        </div>
+      </div>
+      <p class="masthead-tagline">AI가 그린 사진엔 <strong>이상한 점</strong>이 꼭 숨어 있어요.<br>돋보기로 모순을 찾아 사건을 해결해 보세요.</p>
+    </header>
+
+    <div class="desk-head">
+      <div>
+        <p class="desk-kicker">CASE FILES</p>
+        <h2>사건 파일함</h2>
+      </div>
+      <p id="record-summary" class="record-summary">해결한 사건 <strong>0</strong> / 9 · 최고 별점 —</p>
+    </div>
+
+    <div id="case-grid" class="case-grid"></div>
+
+    <section class="howto" aria-label="노는 방법">
+      <h3>수사 수첩</h3>
+      <ol class="howto-list">
+        <li><span class="howto-num">1</span><div><strong>사진을 눌러 단서를 찾아요</strong><p>사진 속 모순된 곳을 콕 눌러 세 가지 증거를 확보하세요.</p></div></li>
+        <li><span class="howto-num">2</span><div><strong>실수는 세 번까지</strong><p>엉뚱한 곳을 누르면 실수 기회가 하나 줄어요. 힌트도 세 번.</p></div></li>
+        <li><span class="howto-num">3</span><div><strong>별점은 세 개까지</strong><p>실수·힌트 없이 해결하면 별 세 개, 최고 기록이 저장돼요.</p></div></li>
+      </ol>
+      <button type="button" id="btn-reset-records" class="btn-link">수사 기록 모두 지우기</button>
+    </section>
+
+    <footer class="title-foot"><p>사진은 모두 이 페이지에 직접 그린 그림이에요. 설치도, 인터넷 연결도 필요 없어요.</p></footer>
+  </section>
+
+  <!-- ───────── Game screen ───────── -->
+  <section id="screen-game" class="screen" aria-labelledby="game-case-title">
+    <header class="game-bar">
+      <button type="button" id="btn-back" class="btn-ghost">← 파일함</button>
+      <div class="game-title">
+        <p class="case-chip" id="game-case-no">사건 01</p>
+        <h2 id="game-case-title">해 질 녘 문구점</h2>
+      </div>
+      <div class="game-stats">
+        <div class="stat">
+          <span class="stat-label">수사 시간</span>
+          <strong id="timer" class="stat-value" aria-live="off">00:00</strong>
+        </div>
+        <div class="stat">
+          <span class="stat-label">실수 기회</span>
+          <div id="hearts" class="hearts" role="img" aria-label="남은 실수 기회 3개"></div>
+        </div>
+      </div>
+    </header>
+
+    <main class="game-main">
+      <div class="photo-area">
+        <div class="photo-frame" id="photo-frame">
+          <span class="tape tape-a" aria-hidden="true"></span>
+          <span class="tape tape-b" aria-hidden="true"></span>
+          <div id="scene-wrap" class="scene-wrap"></div>
+          <div id="stamp" class="stamp" aria-hidden="true">증거 확보!</div>
+        </div>
+        <div class="photo-caption">
+          <p id="case-brief" class="case-brief"></p>
+          <button type="button" id="btn-hint" class="btn-hint">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6"/><path d="M10 21h4"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.3 1.4 2.3h4.6c.2-1 .7-1.7 1.4-2.3A6 6 0 0 0 12 3z"/></svg>
+            <span id="hint-label">힌트</span> <span id="hint-count" class="hint-count">3</span>
+          </button>
+        </div>
+        <p id="game-status" class="game-status" aria-live="polite"></p>
+      </div>
+
+      <aside class="case-notes" aria-label="단서 노트">
+        <p class="notes-kicker">CASE FILE</p>
+        <h3>단서 노트 <span id="found-count" class="found-count">0 / 3</span></h3>
+        <ol id="clue-list" class="clue-list"></ol>
+        <p class="notes-tip">사진 속 이상한 곳을 눌러 단서를 확보하세요.<br>틀리면 실수 기회가 하나 줄어요.</p>
+      </aside>
+    </main>
+  </section>
+
+  <!-- ───────── Solved screen ───────── -->
+  <section id="screen-solved" class="screen" aria-labelledby="solved-title">
+    <div class="file-sheet">
+      <span class="sheet-stamp" aria-hidden="true">해결!</span>
+      <p class="sheet-kicker" id="solved-kicker">CASE CLOSED · 사건 01</p>
+      <h2 id="solved-title">해 질 녘 문구점</h2>
+      <p class="solved-lede">사건을 해결했어요! 사진 속 모순 세 가지를 모두 찾아냈어요.</p>
+      <div class="verdict">
+        <div id="solved-stars" class="stars-big" role="img" aria-label="별점"></div>
+        <p id="solved-star-text" class="star-text">완벽한 수사!</p>
+      </div>
+      <div class="solved-meta">
+        <span>수사 시간 <strong id="solved-time">00:00</strong></span>
+        <span>실수 <strong id="solved-mistakes">0</strong>회</span>
+        <span>힌트 <strong id="solved-hints">0</strong>회</span>
+        <span id="solved-best" class="best-tag">최고 기록 갱신!</span>
+      </div>
+      <h3 class="evidence-head">확보한 증거</h3>
+      <ol id="solved-evidence" class="evidence-list"></ol>
+      <div class="sheet-actions">
+        <button type="button" id="btn-copy" class="btn-primary">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="9" width="11" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>
+          <span id="btn-copy-label">사건 파일 결과 복사</span>
+        </button>
+        <button type="button" id="btn-next" class="btn-secondary">다음 사건 →</button>
+        <button type="button" id="btn-solved-home" class="btn-ghost">사건 파일함</button>
+      </div>
+      <p class="sheet-foot">픽셀 수사대 · zciop.github.io/pixel-detective</p>
+    </div>
+  </section>
+
+  <!-- ───────── Failed screen ───────── -->
+  <section id="screen-failed" class="screen" aria-label="미제 사건">
+    <div class="file-sheet">
+      <span class="sheet-stamp failed-stamp" aria-hidden="true">미제</span>
+      <p class="sheet-kicker" id="failed-kicker">CASE OPEN · 사건 01</p>
+      <h2 id="failed-title">해 질 녘 문구점</h2>
+      <p class="solved-lede">실수 기회를 모두 썼어요. 아직 찾지 못한 단서가 남아 있어요. 단서 노트를 떠올리며 다시 도전해 보세요.</p>
+      <p class="failed-found" id="failed-found">확보한 단서 0 / 3</p>
+      <div class="sheet-actions">
+        <button type="button" id="btn-retry" class="btn-primary">다시 수사하기</button>
+        <button type="button" id="btn-failed-home" class="btn-ghost">사건 파일함</button>
+      </div>
+    </div>
+  </section>
+
+</div>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+
+<noscript><p style="max-width:640px;margin:40px auto;padding:0 20px;font-family:sans-serif;text-align:center;">픽셀 수사대는 자바스크립트가 필요해요. 브라우저에서 자바스크립트를 켜고 다시 열어 주세요.</p></noscript>
+<script>
+/* ── 사건 데이터: 9개의 인라인 SVG 현장 + 단서 좌표 ── */
+const CASES = [
+/* ───────────────── 사건 01 · 해 질 녘 문구점 ───────────────── */
+{
+  id: 'case-1', no: '01', title: '해 질 녘 문구점',
+  tagline: '노을 지는 문구점의 저녁 풍경이 살짝 어긋났어요.',
+  brief: '해 질 녘 문구점 앞. 간판·벽시계·점원의 손을 유심히 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__sky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#f0a07a"/><stop offset=".55" stop-color="#f8c79d"/><stop offset="1" stop-color="#fbe7c8"/>
+  </linearGradient>
+  <linearGradient id="__P__road" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#d8a878"/><stop offset="1" stop-color="#bb875a"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="560" fill="url(#__P__sky)"/>
+<circle cx="112" cy="116" r="78" fill="#ffe19a" opacity=".28"/>
+<circle cx="112" cy="116" r="50" fill="#ffd982"/>
+<g stroke="#ffd982" stroke-width="6" stroke-linecap="round">
+  <line x1="112" y1="34" x2="112" y2="18"/><line x1="186" y1="62" x2="198" y2="50"/>
+  <line x1="52" y1="48" x2="40" y2="36"/><line x1="38" y1="116" x2="22" y2="116"/>
+  <line x1="64" y1="166" x2="52" y2="178"/>
+</g>
+<g fill="#ffeede" opacity=".85">
+  <ellipse cx="300" cy="84" rx="52" ry="15"/><ellipse cx="330" cy="70" rx="34" ry="14"/>
+  <ellipse cx="620" cy="60" rx="44" ry="13"/><ellipse cx="650" cy="48" rx="28" ry="11"/>
+</g>
+<g>
+  <rect x="24" y="322" width="82" height="60" fill="#e2b48d"/>
+  <path d="M14 322 L65 286 L116 322 Z" fill="#b96a4b"/>
+  <rect x="118" y="338" width="64" height="44" fill="#d8a57f"/>
+  <path d="M110 338 L150 310 L190 338 Z" fill="#a85e44"/>
+  <rect x="44" y="344" width="16" height="18" fill="#fff0c8"/>
+  <rect x="140" y="352" width="14" height="16" fill="#fff0c8"/>
+</g>
+<rect y="380" width="800" height="180" fill="url(#__P__road)"/>
+<path d="M0 380 H800" stroke="#26304a" stroke-width="4"/>
+<path d="M0 486 H800" stroke="#26304a" stroke-width="3" opacity=".18"/>
+<path d="M736 470 L800 498 L800 560 L668 560 L700 500 Z" fill="#7d4f33" opacity=".38"/>
+<rect x="372" y="228" width="368" height="246" rx="10" fill="#f6e6c8" stroke="#26304a" stroke-width="4"/>
+<path d="M352 236 L760 236 L744 186 L368 186 Z" fill="#c4553b" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+<g fill="#f8e7cc">
+  <path d="M398 236 L446 236 L436 186 L408 186 Z"/>
+  <path d="M494 236 L542 236 L526 186 L490 186 Z"/>
+  <path d="M590 236 L638 236 L614 186 L572 186 Z"/>
+  <path d="M686 236 L734 236 L702 186 L654 186 Z"/>
+</g>
+<rect x="384" y="252" width="256" height="72" rx="12" fill="#fff8e8" stroke="#26304a" stroke-width="4"/>
+<text x="512" y="307" text-anchor="middle" font-size="52" font-weight="900" fill="#1f2a44" letter-spacing="2">문구접</text>
+<g>
+  <circle cx="696" cy="288" r="42" fill="#fff8e8" stroke="#26304a" stroke-width="4"/>
+  <g stroke="#26304a" stroke-width="2" opacity=".5">
+    <line x1="696" y1="252" x2="696" y2="258"/><line x1="696" y1="318" x2="696" y2="324"/>
+    <line x1="660" y1="288" x2="666" y2="288"/><line x1="726" y1="288" x2="732" y2="288"/>
+  </g>
+  <text x="696" y="272" text-anchor="middle" font-size="21" font-weight="900" fill="#c4553b">13</text>
+  <text x="720" y="295" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">3</text>
+  <text x="696" y="320" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">6</text>
+  <text x="672" y="295" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">9</text>
+  <line x1="696" y1="288" x2="678" y2="304" stroke="#26304a" stroke-width="4" stroke-linecap="round"/>
+  <line x1="696" y1="288" x2="725" y2="301" stroke="#26304a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="696" cy="288" r="4" fill="#c4553b"/>
+</g>
+<rect x="398" y="350" width="140" height="102" rx="8" fill="#bfe3ea" stroke="#26304a" stroke-width="4"/>
+<line x1="468" y1="350" x2="468" y2="452" stroke="#26304a" stroke-width="4"/>
+<line x1="398" y1="401" x2="538" y2="401" stroke="#26304a" stroke-width="3"/>
+<rect x="408" y="414" width="46" height="28" rx="4" fill="#d99a2b"/>
+<rect x="416" y="407" width="46" height="28" rx="4" fill="#c4553b" opacity=".9"/>
+<rect x="482" y="414" width="48" height="28" rx="4" fill="#5f7d63"/>
+<g stroke="#26304a" stroke-width="3" stroke-linecap="round">
+  <line x1="420" y1="366" x2="420" y2="392"/><line x1="432" y1="360" x2="432" y2="392"/><line x1="444" y1="366" x2="444" y2="392"/>
+</g>
+<g stroke="#c4553b" stroke-width="3" stroke-linecap="round">
+  <line x1="496" y1="364" x2="496" y2="392"/><line x1="508" y1="370" x2="508" y2="392"/>
+</g>
+<rect x="566" y="344" width="84" height="130" rx="8" fill="#8fbfd0" stroke="#26304a" stroke-width="4"/>
+<rect x="576" y="356" width="64" height="58" rx="4" fill="#d7eef2"/>
+<text x="608" y="390" text-anchor="middle" font-size="14" font-weight="800" fill="#26304a">영업 중</text>
+<circle cx="632" cy="446" r="5" fill="#26304a"/>
+<g>
+  <path d="M660 462 L692 462 L686 486 L666 486 Z" fill="#b96a4b" stroke="#26304a" stroke-width="3"/>
+  <path d="M676 462 Q662 438 656 428 M676 462 Q676 432 676 422 M676 462 Q690 440 696 430" fill="none" stroke="#5f7d63" stroke-width="5" stroke-linecap="round"/>
+</g>
+<g stroke="#26304a" stroke-width="6" fill="none" stroke-linecap="round">
+  <line x1="216" y1="254" x2="216" y2="474"/>
+  <path d="M216 254 Q232 238 246 250" stroke-width="4"/>
+</g>
+<circle cx="248" cy="252" r="10" fill="#ffe19a" stroke="#26304a" stroke-width="3"/>
+<ellipse cx="248" cy="478" rx="40" ry="7" fill="#7d4f33" opacity=".28"/>
+<g>
+  <ellipse cx="342" cy="478" rx="52" ry="10" fill="#7d4f33" opacity=".32"/>
+  <rect x="286" y="404" width="58" height="76" rx="16" fill="#5f7d63" stroke="#26304a" stroke-width="4"/>
+  <path d="M300 412 L334 412 L330 480 L302 480 Z" fill="#f6e6c8" opacity=".55"/>
+  <circle cx="315" cy="374" r="24" fill="#f7cfa9" stroke="#26304a" stroke-width="4"/>
+  <path d="M291 368 Q315 340 339 368 Q330 354 315 354 Q300 354 291 368 Z" fill="#3a2c28"/>
+  <circle cx="307" cy="376" r="2.5" fill="#26304a"/><circle cx="323" cy="376" r="2.5" fill="#26304a"/>
+  <path d="M308 384 Q315 390 322 384" fill="none" stroke="#26304a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M290 418 Q272 440 278 462" fill="none" stroke="#5f7d63" stroke-width="14" stroke-linecap="round"/>
+  <path d="M340 414 Q350 396 359 352" fill="none" stroke="#5f7d63" stroke-width="14" stroke-linecap="round"/>
+  <g transform="translate(362,336)">
+    <g fill="#f7cfa9" stroke="#26304a" stroke-width="2.4">
+      <rect x="-24" y="-32" width="7.5" height="22" rx="3.75" transform="rotate(-15 -20 -10)"/>
+      <rect x="-15" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(-8 -11 -10)"/>
+      <rect x="-6" y="-41" width="7.5" height="28" rx="3.75"/>
+      <rect x="3" y="-41" width="7.5" height="28" rx="3.75" transform="rotate(4 7 -10)"/>
+      <rect x="12" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(12 16 -10)"/>
+      <rect x="21" y="-28" width="7.5" height="20" rx="3.75" transform="rotate(34 24 -10)"/>
+    </g>
+    <circle r="14" fill="#f7cfa9" stroke="#26304a" stroke-width="3.5"/>
+  </g>
+</g>
+<g stroke="#fff6e2" stroke-width="3" stroke-linecap="round" opacity=".7">
+  <path d="M180 300 q10 -10 20 0 q10 -10 20 0" fill="none" stroke="#26304a"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:512, y:288, r:64, tag:'가게 간판', hint:'가게 간판',
+      title:'간판 「문구접」', desc:'「문구점」의 받침이 ㅁ이 아니라 ㅂ이에요. 「문구접」은 없는 말이죠.' },
+    { id:'c2', x:696, y:288, r:50, tag:'벽시계', hint:'가게 벽의 시계',
+      title:'벽시계에 13시', desc:'12가 있어야 할 자리에 13이 적혀 있어요. 오른쪽은 3, 아래는 6, 왼쪽은 9인데 위만 13이네요.' },
+    { id:'c3', x:362, y:336, r:52, tag:'점원의 손', hint:'점원이 흔드는 손',
+      title:'점원 손가락 6개', desc:'손을 흔드는 점원의 손가락을 세어 보면 다섯 개가 아니라 여섯 개예요.' }
+  ]
+},
+
+/* ───────────────── 사건 02 · 비 오는 날 카페 ───────────────── */
+{
+  id: 'case-2', no: '02', title: '비 오는 날 카페',
+  tagline: '빗소리와 따뜻한 커피, 그런데 어딘가 어긋났어요.',
+  brief: '비 오는 날의 카페. 메뉴판·벽 거울·바리스타의 손을 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__rain" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7b98ad"/><stop offset="1" stop-color="#b8cfda"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="560" fill="#efe0c4"/>
+<rect y="380" width="800" height="90" fill="#c99c6f"/>
+<rect y="470" width="800" height="90" fill="#8f5c3f"/>
+<path d="M0 470 H800" stroke="#26304a" stroke-width="4"/>
+<path d="M0 380 H800" stroke="#26304a" stroke-width="4"/>
+<rect x="40" y="46" width="296" height="216" rx="12" fill="#2f3f35" stroke="#7a5230" stroke-width="10"/>
+<text x="84" y="92" font-size="19" font-weight="700" fill="#e8dcc0" letter-spacing="3">오늘의 메뉴</text>
+<line x1="84" y1="106" x2="308" y2="106" stroke="#e8dcc0" stroke-width="2" opacity=".45" stroke-dasharray="4 6"/>
+<text x="84" y="142" font-size="24" font-weight="700" fill="#f6efdc">아메리카노</text>
+<text x="308" y="142" text-anchor="end" font-size="22" font-weight="700" fill="#f6efdc">4,000</text>
+<text x="84" y="182" font-size="24" font-weight="700" fill="#f6efdc">카페라떼</text>
+<text x="308" y="182" text-anchor="end" font-size="22" font-weight="700" fill="#f6efdc">4,500</text>
+<text x="84" y="226" font-size="27" font-weight="900" fill="#fff4d6">에스프레쏘</text>
+<text x="308" y="226" text-anchor="end" font-size="22" font-weight="700" fill="#fff4d6">3,500</text>
+<rect x="386" y="60" width="260" height="310" rx="10" fill="url(#__P__rain)" stroke="#7a5230" stroke-width="10"/>
+<clipPath id="__P__winclip"><rect x="391" y="65" width="250" height="300" rx="5"/></clipPath>
+<g clip-path="url(#__P__winclip)">
+  <rect x="400" y="130" width="70" height="180" fill="#5e7c8f"/>
+  <rect x="480" y="100" width="60" height="210" fill="#52707f"/>
+  <rect x="548" y="140" width="80" height="170" fill="#648495"/>
+  <g fill="#f2d48c" opacity=".85">
+    <rect x="412" y="150" width="14" height="18"/><rect x="436" y="150" width="14" height="18"/>
+    <rect x="494" y="128" width="12" height="16"/><rect x="514" y="128" width="12" height="16"/>
+    <rect x="496" y="170" width="12" height="16"/><rect x="564" y="164" width="16" height="18"/>
+    <rect x="594" y="164" width="16" height="18"/>
+  </g>
+  <rect x="391" y="280" width="250" height="90" fill="#8fa9b6"/>
+  <g stroke="#e6f2f8" stroke-width="2.5" opacity=".65" stroke-linecap="round">
+    <line x1="430" y1="80" x2="416" y2="118"/><line x1="480" y1="90" x2="466" y2="128"/>
+    <line x1="530" y1="76" x2="516" y2="114"/><line x1="590" y1="92" x2="576" y2="130"/>
+    <line x1="620" y1="150" x2="606" y2="188"/><line x1="420" y1="170" x2="406" y2="208"/>
+    <line x1="470" y1="190" x2="456" y2="228"/><line x1="580" y1="210" x2="566" y2="248"/>
+    <line x1="610" y1="270" x2="596" y2="308"/><line x1="436" y1="270" x2="422" y2="308"/>
+  </g>
+  <ellipse cx="470" cy="356" rx="46" ry="8" fill="#bfd7e2" opacity=".8"/>
+  <g>
+    <line x1="556" y1="252" x2="556" y2="330" stroke="#26304a" stroke-width="4"/>
+    <path d="M502 282 Q556 222 610 282 Z" fill="#c4553b" stroke="#26304a" stroke-width="4"/>
+    <circle cx="556" cy="302" r="12" fill="#26304a"/>
+    <rect x="543" y="314" width="26" height="44" rx="10" fill="#26304a"/>
+    <line x1="548" y1="358" x2="548" y2="378" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+    <line x1="564" y1="358" x2="564" y2="378" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+  </g>
+</g>
+<line x1="516" y1="60" x2="516" y2="370" stroke="#7a5230" stroke-width="8"/>
+<line x1="386" y1="215" x2="646" y2="215" stroke="#7a5230" stroke-width="8"/>
+<g>
+  <rect x="668" y="86" width="118" height="214" rx="16" fill="#d9c39a" stroke="#7a5230" stroke-width="8"/>
+  <rect x="682" y="100" width="90" height="186" rx="8" fill="#cfe3ea"/>
+  <clipPath id="__P__mirrorclip"><rect x="682" y="100" width="90" height="186" rx="8"/></clipPath>
+  <g clip-path="url(#__P__mirrorclip)">
+    <rect x="682" y="230" width="90" height="56" fill="#96b2c0"/>
+    <line x1="727" y1="150" x2="727" y2="238" stroke="#26304a" stroke-width="3"/>
+    <path d="M688 184 Q727 130 766 184 Z" fill="#4a7fb5" stroke="#26304a" stroke-width="3.5"/>
+    <circle cx="727" cy="200" r="9" fill="#26304a"/>
+    <rect x="717" y="209" width="20" height="34" rx="8" fill="#26304a"/>
+    <path d="M690 112 L706 112 M690 122 L699 122" stroke="#fff" stroke-width="3" opacity=".75" stroke-linecap="round"/>
+  </g>
+</g>
+<g>
+  <rect x="396" y="352" width="70" height="90" rx="18" fill="#fff4e0" stroke="#26304a" stroke-width="4"/>
+  <rect x="406" y="382" width="50" height="60" rx="10" fill="#c4553b" opacity=".85"/>
+  <circle cx="431" cy="292" r="10" fill="#3a2c28"/>
+  <circle cx="431" cy="322" r="24" fill="#f7cfa9" stroke="#26304a" stroke-width="4"/>
+  <path d="M407 318 Q431 292 455 318 Q446 304 431 304 Q416 304 407 318 Z" fill="#3a2c28"/>
+  <circle cx="422" cy="324" r="2.5" fill="#26304a"/><circle cx="440" cy="324" r="2.5" fill="#26304a"/>
+  <path d="M424 334 Q431 340 438 334" fill="none" stroke="#26304a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M400 390 Q372 400 354 400" fill="none" stroke="#fff4e0" stroke-width="15" stroke-linecap="round"/>
+  <ellipse cx="330" cy="420" rx="34" ry="7" fill="#fffdf8" stroke="#26304a" stroke-width="3"/>
+  <path d="M306 384 L356 384 L350 414 L312 414 Z" fill="#fffdf8" stroke="#26304a" stroke-width="3.5"/>
+  <path d="M356 392 Q368 396 356 406" fill="none" stroke="#26304a" stroke-width="3"/>
+  <g transform="translate(352,398)">
+    <g fill="#f7cfa9" stroke="#26304a" stroke-width="2.2">
+      <rect x="-34" y="-22" width="24" height="7" rx="3.5" transform="rotate(-14 -10 -8)"/>
+      <rect x="-38" y="-13" width="28" height="7" rx="3.5" transform="rotate(-7 -10 -4)"/>
+      <rect x="-40" y="-4" width="30" height="7" rx="3.5"/>
+      <rect x="-38" y="5" width="28" height="7" rx="3.5" transform="rotate(7 -10 4)"/>
+      <rect x="-34" y="14" width="24" height="7" rx="3.5" transform="rotate(14 -10 8)"/>
+      <rect x="-30" y="22" width="20" height="7" rx="3.5" transform="rotate(22 -10 12)"/>
+    </g>
+    <circle r="12" fill="#f7cfa9" stroke="#26304a" stroke-width="3"/>
+  </g>
+</g>
+<g>
+  <line x1="700" y1="0" x2="700" y2="26" stroke="#26304a" stroke-width="3"/>
+  <path d="M676 44 Q700 16 724 44 Z" fill="#d99a2b" stroke="#26304a" stroke-width="3"/>
+  <circle cx="700" cy="52" r="8" fill="#fff3c8"/>
+  <path d="M690 50 Q700 32 710 50" fill="none" stroke="#d99a2b" stroke-width="0"/>
+</g>
+<rect y="430" width="800" height="38" fill="#b78a5f" stroke="#26304a" stroke-width="4"/>
+<rect y="468" width="800" height="92" fill="#7b4c33"/>
+<path d="M0 468 H800" stroke="#26304a" stroke-width="4"/>
+<g>
+  <ellipse cx="120" cy="502" rx="92" ry="22" fill="#d9b892" stroke="#26304a" stroke-width="4"/>
+  <ellipse cx="120" cy="490" rx="64" ry="13" fill="#fffdf8" stroke="#26304a" stroke-width="3"/>
+  <path d="M94 486 Q120 462 146 486 Q134 478 120 478 Q106 478 94 486 Z" fill="#e0a44f" stroke="#26304a" stroke-width="3"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:166, y:210, r:68, tag:'메뉴판', hint:'카페 메뉴판',
+      title:'메뉴판 「에스프레쏘」', desc:'「에스프레소」가 아니라 「에스프레쏘」로 적혀 있어요. 받침 ㅆ이 하나 더 붙었죠.' },
+    { id:'c2', x:727, y:172, r:56, tag:'벽 거울', hint:'벽에 걸린 거울 반사',
+      title:'거울 속 우산 색', desc:'창밖 사람의 우산은 빨간색인데, 벽 거울에 비친 같은 우산은 파란색이에요.' },
+    { id:'c3', x:340, y:398, r:52, tag:'바리스타의 손', hint:'바리스타가 컵을 건네는 손',
+      title:'바리스타 손가락 6개', desc:'컵을 건네는 바리스타의 손가락을 세어 보면 여섯 개예요.' }
+  ]
+},
+
+/* ───────────────── 사건 03 · 할머니의 부엌 ───────────────── */
+{
+  id: 'case-3', no: '03', title: '할머니의 부엌',
+  tagline: '따끈한 부엌 풍경, 고양이와 주전자가 수상해요.',
+  brief: '햇살 드는 부엌. 벽시계·주전자의 그림자·고양이의 다리를 살펴보세요.',
+  art: `
+<rect width="800" height="560" fill="#f9e8b8"/>
+<g stroke="#e6cf92" stroke-width="2" opacity=".8">
+  <line x1="64" y1="0" x2="64" y2="482"/><line x1="128" y1="0" x2="128" y2="482"/>
+  <line x1="192" y1="0" x2="192" y2="482"/><line x1="256" y1="0" x2="256" y2="482"/>
+  <line x1="320" y1="0" x2="320" y2="482"/><line x1="384" y1="0" x2="384" y2="482"/>
+  <line x1="448" y1="0" x2="448" y2="482"/><line x1="512" y1="0" x2="512" y2="482"/>
+  <line x1="576" y1="0" x2="576" y2="482"/><line x1="640" y1="0" x2="640" y2="482"/>
+  <line x1="704" y1="0" x2="704" y2="482"/><line x1="768" y1="0" x2="768" y2="482"/>
+  <line x1="0" y1="52" x2="800" y2="52"/><line x1="0" y1="104" x2="800" y2="104"/>
+  <line x1="0" y1="156" x2="800" y2="156"/><line x1="0" y1="208" x2="800" y2="208"/>
+  <line x1="0" y1="260" x2="800" y2="260"/><line x1="0" y1="312" x2="800" y2="312"/>
+  <line x1="0" y1="364" x2="800" y2="364"/><line x1="0" y1="416" x2="800" y2="416"/>
+</g>
+<rect y="482" width="800" height="78" fill="#cf9a6a"/>
+<path d="M0 482 H800" stroke="#26304a" stroke-width="4"/>
+<rect x="34" y="40" width="156" height="170" rx="8" fill="#bfe0ea" stroke="#7a5230" stroke-width="8"/>
+<line x1="112" y1="40" x2="112" y2="210" stroke="#7a5230" stroke-width="6"/>
+<line x1="34" y1="125" x2="190" y2="125" stroke="#7a5230" stroke-width="6"/>
+<circle cx="70" cy="76" r="16" fill="#ffe08f"/>
+<path d="M190 46 L620 300 L560 482 L190 214 Z" fill="#fff8dc" opacity=".42"/>
+<g>
+  <circle cx="284" cy="112" r="70" fill="#fff8e8" stroke="#26304a" stroke-width="4"/>
+  <g fill="#26304a" font-size="18" font-weight="700" text-anchor="middle">
+    <text x="284" y="70">12</text>
+    <text x="308" y="77">1</text><text x="326" y="95">2</text><text x="333" y="118">3</text>
+    <text x="326" y="143">4</text><text x="308" y="161">5</text><text x="284" y="166">6</text>
+    <text x="260" y="161">7</text><text x="242" y="143">7</text><text x="236" y="118">9</text>
+    <text x="242" y="95">10</text><text x="260" y="77">11</text>
+  </g>
+  <line x1="284" y1="112" x2="264" y2="128" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+  <line x1="284" y1="112" x2="316" y2="130" stroke="#26304a" stroke-width="4" stroke-linecap="round"/>
+  <circle cx="284" cy="112" r="5" fill="#c4553b"/>
+</g>
+<rect x="470" y="78" width="300" height="14" rx="4" fill="#c99c6f" stroke="#26304a" stroke-width="3"/>
+<rect x="470" y="140" width="300" height="14" rx="4" fill="#c99c6f" stroke="#26304a" stroke-width="3"/>
+<g stroke="#26304a" stroke-width="3">
+  <rect x="488" y="54" width="28" height="24" rx="4" fill="#c4553b"/>
+  <rect x="524" y="50" width="30" height="28" rx="4" fill="#8fb8a6"/>
+  <rect x="562" y="56" width="26" height="22" rx="4" fill="#f0d79a"/>
+  <rect x="598" y="50" width="30" height="28" rx="4" fill="#b07a4e"/>
+  <rect x="640" y="56" width="34" height="22" rx="4" fill="#4a7fb5"/>
+  <rect x="700" y="52" width="26" height="26" rx="4" fill="#6f8a6a"/>
+  <rect x="492" y="112" width="34" height="28" rx="4" fill="#f0d79a"/>
+  <rect x="534" y="116" width="26" height="24" rx="4" fill="#c4553b"/>
+  <rect x="570" y="110" width="34" height="30" rx="4" fill="#8fb8a6"/>
+  <rect x="612" y="114" width="26" height="26" rx="4" fill="#4a7fb5"/>
+  <rect x="648" y="112" width="30" height="28" rx="4" fill="#b07a4e"/>
+  <rect x="692" y="116" width="34" height="24" rx="4" fill="#c4553b"/>
+  <circle cx="746" cy="128" r="13" fill="#fff8e8"/>
+</g>
+<rect x="232" y="392" width="300" height="22" rx="8" fill="#e2c49a" stroke="#26304a" stroke-width="4"/>
+<rect x="258" y="414" width="18" height="68" fill="#8a5a36" stroke="#26304a" stroke-width="4"/>
+<rect x="490" y="414" width="18" height="68" fill="#8a5a36" stroke="#26304a" stroke-width="4"/>
+<ellipse cx="502" cy="396" rx="22" ry="6" fill="#5d3d24" opacity=".3"/>
+<g>
+  <path d="M468 366 L494 366 L490 394 L472 394 Z" fill="#fff6e6" stroke="#26304a" stroke-width="3.5"/>
+  <path d="M494 372 Q504 376 494 385" fill="none" stroke="#26304a" stroke-width="3"/>
+</g>
+<ellipse cx="290" cy="398" rx="54" ry="10" fill="#5d3d24" opacity=".55" transform="rotate(-6 290 398)"/>
+<g>
+  <path d="M404 350 Q432 344 442 328 L454 336 Q438 364 406 366 Z" fill="#fff6e6" stroke="#26304a" stroke-width="4"/>
+  <path d="M322 344 Q292 348 296 372 Q300 386 324 376" fill="none" stroke="#26304a" stroke-width="9" stroke-linecap="round"/>
+  <ellipse cx="366" cy="356" rx="46" ry="34" fill="#fff6e6" stroke="#26304a" stroke-width="4"/>
+  <ellipse cx="366" cy="322" rx="26" ry="8" fill="#f3d9a8" stroke="#26304a" stroke-width="4"/>
+  <circle cx="366" cy="313" r="6" fill="#c4553b" stroke="#26304a" stroke-width="3"/>
+  <circle cx="350" cy="356" r="5" fill="#c4553b"/><circle cx="378" cy="368" r="4" fill="#c4553b"/><circle cx="386" cy="346" r="4" fill="#c4553b"/>
+</g>
+<g>
+  <ellipse cx="742" cy="478" rx="48" ry="9" fill="#5d3d24" opacity=".28"/>
+  <rect x="598" y="330" width="88" height="152" rx="24" fill="#c4553b" stroke="#26304a" stroke-width="4"/>
+  <path d="M616 330 L668 330 L668 420 Q642 434 616 420 Z" fill="#f8e7cc" opacity=".9"/>
+  <circle cx="640" cy="296" r="30" fill="#f7cfa9" stroke="#26304a" stroke-width="4"/>
+  <circle cx="640" cy="260" r="13" fill="#8d8d8d"/>
+  <path d="M610 290 Q640 262 670 290 Q660 274 640 274 Q620 274 610 290 Z" fill="#8d8d8d"/>
+  <circle cx="629" cy="298" r="3" fill="#26304a"/><circle cx="651" cy="298" r="3" fill="#26304a"/>
+  <path d="M630 310 Q640 318 650 310" fill="none" stroke="#26304a" stroke-width="3" stroke-linecap="round"/>
+  <path d="M688 352 Q714 340 724 316" fill="none" stroke="#c4553b" stroke-width="14" stroke-linecap="round"/>
+  <line x1="724" y1="316" x2="744" y2="288" stroke="#7a5230" stroke-width="6" stroke-linecap="round"/>
+  <circle cx="748" cy="284" r="10" fill="#c9c9c9" stroke="#26304a" stroke-width="3"/>
+  <path d="M598 360 Q574 380 578 404" fill="none" stroke="#c4553b" stroke-width="14" stroke-linecap="round"/>
+</g>
+<g>
+  <ellipse cx="196" cy="520" rx="56" ry="10" fill="#5d3d24" opacity=".28"/>
+  <path d="M210 510 Q246 494 248 476" fill="none" stroke="#f2a44a" stroke-width="12" stroke-linecap="round"/>
+  <ellipse cx="150" cy="488" rx="58" ry="26" fill="#f2a44a" stroke="#26304a" stroke-width="4"/>
+  <path d="M132 470 L128 484 M152 464 L150 480 M172 468 L172 484" stroke="#c76f24" stroke-width="5" stroke-linecap="round"/>
+  <g fill="#f2a44a" stroke="#26304a" stroke-width="4">
+    <rect x="98" y="502" width="13" height="28" rx="6"/>
+    <rect x="122" y="504" width="13" height="28" rx="6"/>
+    <rect x="146" y="504" width="13" height="28" rx="6"/>
+    <rect x="170" y="504" width="13" height="28" rx="6"/>
+    <rect x="194" y="502" width="13" height="28" rx="6"/>
+  </g>
+  <circle cx="90" cy="458" r="26" fill="#f2a44a" stroke="#26304a" stroke-width="4"/>
+  <path d="M72 442 L78 422 L92 436 Z M104 436 L118 422 L114 444 Z" fill="#f2a44a" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="81" cy="456" r="3" fill="#26304a"/><circle cx="99" cy="456" r="3" fill="#26304a"/>
+  <path d="M86 466 Q90 470 94 466" stroke="#26304a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+  <path d="M62 460 L78 462 M62 468 L78 470" stroke="#26304a" stroke-width="2"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:251, y:152, r:58, tag:'벽시계', hint:'부엌 벽의 시계',
+      title:'시계에 7이 두 개', desc:'벽시계 아래쪽, 7과 8이 있어야 할 자리에 7이 나란히 두 개 적혀 있어요.' },
+    { id:'c2', x:146, y:486, r:60, tag:'고양이', hint:'바닥에 누운 고양이',
+      title:'고양이 다리 5개', desc:'바닥에 앉은 고양이의 다리를 세어 보면 다섯 개예요.' },
+    { id:'c3', x:338, y:380, r:62, tag:'주전자', hint:'식탁 위 주전자',
+      title:'주전자 그림자 방향', desc:'빛은 왼쪽 창문에서 오는데, 주전자 그림자가 오른쪽이 아니라 왼쪽으로 드리워져 있어요.' }
+  ]
+},
+
+/* ───────────────── 사건 04 · 도서관의 미스터리 ───────────────── */
+{
+  id: 'case-4', no: '04', title: '도서관의 미스터리',
+  tagline: '조용한 열람실에서 글자가 살짝 삐뚤어졌어요.',
+  brief: '초록빛 도서관. 입구 간판·벽시계·벽 포스터를 자세히 살펴보세요.',
+  art: `
+<rect width="800" height="560" fill="#3d5a49"/>
+<rect y="470" width="800" height="90" fill="#7a4e30"/>
+<path d="M0 470 H800" stroke="#26304a" stroke-width="4"/>
+<path d="M0 444 H800" stroke="#2c4237" stroke-width="3" opacity=".7"/>
+<line x1="70" y1="0" x2="70" y2="58" stroke="#c99c6f" stroke-width="4"/>
+<line x1="230" y1="0" x2="230" y2="58" stroke="#c99c6f" stroke-width="4"/>
+<rect x="40" y="58" width="220" height="76" rx="12" fill="#f4e3c4" stroke="#26304a" stroke-width="4"/>
+<text x="150" y="113" text-anchor="middle" font-size="50" font-weight="900" fill="#1f2a44" letter-spacing="4">두서관</text>
+<g>
+  <circle cx="640" cy="98" r="48" fill="#fff8e8" stroke="#26304a" stroke-width="4"/>
+  <g stroke="#26304a" stroke-width="2" opacity=".5">
+    <line x1="640" y1="54" x2="640" y2="60"/><line x1="640" y1="136" x2="640" y2="142"/>
+    <line x1="596" y1="98" x2="602" y2="98"/><line x1="678" y1="98" x2="684" y2="98"/>
+  </g>
+  <text x="640" y="70" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">12</text>
+  <text x="674" y="103" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">3</text>
+  <text x="640" y="131" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">6</text>
+  <text x="606" y="103" text-anchor="middle" font-size="14" font-weight="700" fill="#26304a">9</text>
+  <line x1="640" y1="98" x2="612" y2="76" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+  <line x1="640" y1="98" x2="668" y2="112" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+  <line x1="640" y1="98" x2="610" y2="120" stroke="#26304a" stroke-width="5" stroke-linecap="round"/>
+  <circle cx="640" cy="98" r="5" fill="#c4553b"/>
+</g>
+<g>
+  <rect x="44" y="300" width="192" height="124" rx="6" fill="#f7ead0" stroke="#7a5230" stroke-width="8"/>
+  <text x="140" y="372" text-anchor="middle" font-size="52" font-weight="900" fill="#1f2a44" letter-spacing="4">DAER</text>
+  <text x="140" y="404" text-anchor="middle" font-size="15" font-weight="700" fill="#7a5230">독서의 달</text>
+</g>
+<defs>
+  <pattern id="__P__books" width="120" height="56" patternUnits="userSpaceOnUse">
+    <rect x="2" y="8" width="12" height="44" rx="2" fill="#c4553b"/>
+    <rect x="16" y="4" width="14" height="48" rx="2" fill="#d99a2b"/>
+    <rect x="32" y="10" width="10" height="42" rx="2" fill="#f0e2c4"/>
+    <rect x="44" y="6" width="13" height="46" rx="2" fill="#5f7d63"/>
+    <rect x="59" y="12" width="11" height="40" rx="2" fill="#8a6b4a"/>
+    <rect x="72" y="5" width="14" height="47" rx="2" fill="#e9c46a"/>
+    <rect x="88" y="10" width="10" height="42" rx="2" fill="#4a7fb5"/>
+    <rect x="100" y="7" width="16" height="45" rx="2" fill="#c4553b" opacity=".85"/>
+  </pattern>
+</defs>
+<rect x="470" y="196" width="320" height="274" rx="6" fill="#7a4e30" stroke="#26304a" stroke-width="4"/>
+<rect x="480" y="204" width="300" height="54" fill="url(#__P__books)"/>
+<rect x="480" y="268" width="300" height="54" fill="url(#__P__books)"/>
+<rect x="480" y="332" width="300" height="54" fill="url(#__P__books)"/>
+<rect x="480" y="396" width="300" height="54" fill="url(#__P__books)"/>
+<g fill="#6b4327" stroke="#26304a" stroke-width="3">
+  <rect x="470" y="258" width="320" height="10"/>
+  <rect x="470" y="322" width="320" height="10"/>
+  <rect x="470" y="386" width="320" height="10"/>
+  <rect x="470" y="458" width="320" height="12"/>
+</g>
+<g stroke="#26304a" stroke-width="4" fill="none">
+  <line x1="420" y1="482" x2="486" y2="204"/>
+  <line x1="452" y1="482" x2="518" y2="204"/>
+  <line x1="428" y1="434" x2="496" y2="434"/>
+  <line x1="438" y1="384" x2="506" y2="384"/>
+  <line x1="449" y1="334" x2="514" y2="334"/>
+  <line x1="458" y1="284" x2="522" y2="284"/>
+  <line x1="468" y1="234" x2="528" y2="234"/>
+</g>
+<g>
+  <line x1="330" y1="0" x2="330" y2="52" stroke="#26304a" stroke-width="3"/>
+  <path d="M306 78 Q330 46 354 78 Z" fill="#d99a2b" stroke="#26304a" stroke-width="3"/>
+  <circle cx="330" cy="84" r="8" fill="#fff3c8"/>
+  <line x1="404" y1="0" x2="404" y2="52" stroke="#26304a" stroke-width="3"/>
+  <path d="M380 78 Q404 46 428 78 Z" fill="#d99a2b" stroke="#26304a" stroke-width="3"/>
+  <circle cx="404" cy="84" r="8" fill="#fff3c8"/>
+</g>
+<rect x="250" y="452" width="200" height="18" rx="6" fill="#b07a4e" stroke="#26304a" stroke-width="4"/>
+<rect x="262" y="470" width="14" height="62" fill="#8a5a36" stroke="#26304a" stroke-width="4"/>
+<rect x="424" y="470" width="14" height="62" fill="#8a5a36" stroke="#26304a" stroke-width="4"/>
+<g>
+  <rect x="286" y="430" width="66" height="12" rx="3" fill="#c4553b" stroke="#26304a" stroke-width="3"/>
+  <rect x="292" y="420" width="60" height="12" rx="3" fill="#d99a2b" stroke="#26304a" stroke-width="3"/>
+  <path d="M380 452 L404 452 L398 436 L386 436 Z" fill="#e9c46a" stroke="#26304a" stroke-width="3"/>
+  <path d="M386 436 Q374 420 380 408 Q392 416 396 430 Q402 414 414 410 Q412 428 398 436 Z" fill="#5f7d63" stroke="#26304a" stroke-width="3"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:150, y:96, r:64, tag:'입구 간판', hint:'도서관 입구 간판',
+      title:'간판 「두서관」', desc:'「도서관」의 ㅗ가 ㅜ로 바뀌어 「두서관」이 되어 있어요.' },
+    { id:'c2', x:640, y:98, r:54, tag:'벽시계', hint:'벽에 걸린 시계',
+      title:'시계 바늘 3개', desc:'시계에 굵기가 같은 바늘이 세 개나 있어요. 세 바늘이 서로 다른 곳을 가리키고 있죠.' },
+    { id:'c3', x:140, y:352, r:68, tag:'벽 포스터', hint:'벽에 붙은 포스터',
+      title:'포스터 「DAER」', desc:'READ가 좌우로 뒤집힌 DAER로 적혀 있어요. 거울에 비친 글자처럼요.' }
+  ]
+},
+
+/* ───────────────── 사건 05 · 박물관 도자기실 ───────────────── */
+{
+  id: 'case-5', no: '05', title: '박물관 도자기실',
+  tagline: '천 년을 이어온 도자기, 조명과 명패를 잘 살펴보세요.',
+  brief: '고요한 도자기실. 명패·흰 도자기의 그림자·왕의 초상화를 살펴보세요.',
+  art: `
+<rect width="800" height="560" fill="#efe4cb"/>
+<rect y="430" width="800" height="130" fill="#d9c6a2"/>
+<path d="M0 430 H800" stroke="#26304a" stroke-width="4"/>
+<g stroke="#bfa77c" stroke-width="2.5" opacity=".9">
+  <line x1="200" y1="430" x2="60" y2="560"/>
+  <line x1="330" y1="430" x2="270" y2="560"/>
+  <line x1="465" y1="430" x2="470" y2="560"/>
+  <line x1="600" y1="430" x2="680" y2="560"/>
+  <line x1="0" y1="478" x2="800" y2="478"/>
+  <line x1="0" y1="516" x2="800" y2="516"/>
+</g>
+<path d="M190 430 V230 A120 120 0 0 1 430 230 V430 Z" fill="#e2d3b2" stroke="#26304a" stroke-width="4"/>
+<rect x="278" y="372" width="74" height="58" fill="#f7efe0" stroke="#26304a" stroke-width="4"/>
+<g>
+  <ellipse cx="315" cy="340" rx="38" ry="32" fill="#8fb8a6" stroke="#26304a" stroke-width="4"/>
+  <rect x="303" y="292" width="24" height="28" rx="8" fill="#8fb8a6" stroke="#26304a" stroke-width="4"/>
+  <ellipse cx="315" cy="290" rx="19" ry="6" fill="#a9cdbd" stroke="#26304a" stroke-width="4"/>
+  <path d="M285 338 Q315 354 345 338" fill="none" stroke="#5f8a78" stroke-width="4" opacity=".8"/>
+  <path d="M288 326 Q315 336 342 326" fill="none" stroke="#d9e8dd" stroke-width="3" opacity=".8"/>
+</g>
+<g>
+  <line x1="155" y1="418" x2="155" y2="470" stroke="#7a5230" stroke-width="6"/>
+  <ellipse cx="155" cy="474" rx="30" ry="6" fill="#7a5230"/>
+  <rect x="60" y="356" width="190" height="62" rx="10" fill="#f4e3c4" stroke="#26304a" stroke-width="4"/>
+  <text x="155" y="399" text-anchor="middle" font-size="34" font-weight="900" fill="#1f2a44" letter-spacing="2">고려정자</text>
+</g>
+<rect x="120" y="16" width="400" height="12" rx="5" fill="#26304a"/>
+<g>
+  <rect x="200" y="26" width="56" height="10" rx="4" fill="#4a5670"/>
+  <g transform="rotate(24 232 40)">
+    <rect x="208" y="28" width="42" height="22" rx="7" fill="#4a5670" stroke="#26304a" stroke-width="3"/>
+  </g>
+  <circle cx="240" cy="48" r="10" fill="#fff3c8"/>
+</g>
+<path d="M212 44 L256 30 L640 470 L280 470 Z" fill="#fff6c8" opacity=".3"/>
+<rect x="520" y="394" width="80" height="76" fill="#f7efe0" stroke="#26304a" stroke-width="4"/>
+<g>
+  <ellipse cx="560" cy="352" rx="34" ry="30" fill="#fbf7ee" stroke="#26304a" stroke-width="4"/>
+  <rect x="546" y="306" width="28" height="30" rx="8" fill="#fbf7ee" stroke="#26304a" stroke-width="4"/>
+  <ellipse cx="560" cy="304" rx="18" ry="6" fill="#fffdf8" stroke="#26304a" stroke-width="4"/>
+  <path d="M534 352 Q560 366 586 352" fill="none" stroke="#d9cfba" stroke-width="4"/>
+</g>
+<ellipse cx="486" cy="462" rx="60" ry="11" fill="#7a6a4a" opacity=".42" transform="rotate(-4 486 462)"/>
+<g>
+  <rect x="590" y="44" width="194" height="206" rx="10" fill="#c9a24a" stroke="#6b4e14" stroke-width="8"/>
+  <rect x="604" y="58" width="166" height="178" fill="#e9dcc0" stroke="#6b4e14" stroke-width="3"/>
+  <path d="M606 236 Q606 190 687 184 Q768 190 768 236 Z" fill="#9a3b3b" stroke="#26304a" stroke-width="3"/>
+  <path d="M660 190 Q687 208 714 190 L706 206 Q687 218 668 206 Z" fill="#f7efe0" stroke="#26304a" stroke-width="3"/>
+  <circle cx="687" cy="138" r="34" fill="#f2cba4" stroke="#26304a" stroke-width="3.5"/>
+  <path d="M655 152 Q687 212 719 152 Q700 180 687 180 Q674 180 655 152 Z" fill="#4a3a30"/>
+  <circle cx="676" cy="132" r="3" fill="#26304a"/><circle cx="698" cy="132" r="3" fill="#26304a"/>
+  <path d="M666 124 Q676 118 684 124 M690 124 Q698 118 708 124" fill="none" stroke="#26304a" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M652 106 L662 70 L674 96 L687 60 L700 96 L712 70 L722 106 Z" fill="#d99a2b" stroke="#26304a" stroke-width="3" stroke-linejoin="round"/>
+  <circle cx="687" cy="88" r="4" fill="#c4553b"/><circle cx="670" cy="98" r="3" fill="#c4553b"/><circle cx="704" cy="98" r="3" fill="#c4553b"/>
+  <g transform="translate(636,184)">
+    <g fill="#f2cba4" stroke="#26304a" stroke-width="2.4">
+      <rect x="-24" y="-32" width="7.5" height="22" rx="3.75" transform="rotate(-15 -20 -10)"/>
+      <rect x="-15" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(-8 -11 -10)"/>
+      <rect x="-6" y="-41" width="7.5" height="28" rx="3.75"/>
+      <rect x="3" y="-41" width="7.5" height="28" rx="3.75" transform="rotate(4 7 -10)"/>
+      <rect x="12" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(12 16 -10)"/>
+      <rect x="21" y="-28" width="7.5" height="20" rx="3.75" transform="rotate(34 24 -10)"/>
+    </g>
+    <circle r="12" fill="#f2cba4" stroke="#26304a" stroke-width="3"/>
+  </g>
+</g>
+<rect x="330" y="500" width="130" height="20" rx="8" fill="#b07a4e" stroke="#26304a" stroke-width="3"/>
+<rect x="344" y="520" width="12" height="40" fill="#8a5a36" stroke="#26304a" stroke-width="3"/>
+<rect x="434" y="520" width="12" height="40" fill="#8a5a36" stroke="#26304a" stroke-width="3"/>
+<g>
+  <circle cx="700" cy="488" r="18" fill="#3a4660"/>
+  <path d="M670 560 Q670 508 700 506 Q730 508 730 560 Z" fill="#3a4660"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:155, y:390, r:68, tag:'전시 명패', hint:'청자 앞의 전시 명패',
+      title:'명패 「고려정자」', desc:'「고려청자」의 ㅊ이 ㅈ으로 바뀌어 「고려정자」로 적혀 있어요.' },
+    { id:'c2', x:515, y:420, r:68, tag:'흰 도자기', hint:'스포트라이트 아래 흰 도자기',
+      title:'흰 도자기 그림자 방향', desc:'스포트라이트는 왼쪽 위에서 비추는데, 흰 도자기의 그림자가 오른쪽이 아니라 왼쪽으로 생겼어요.' },
+    { id:'c3', x:640, y:172, r:52, tag:'왕의 초상화', hint:'벽에 걸린 왕의 초상화',
+      title:'초상화 속 손가락 6개', desc:'초상화 속 왕이 가슴에 올린 손의 손가락을 세어 보면 여섯 개예요.' }
+  ]
+},
+
+/* ───────────────── 사건 06 · 심야 편의점 ───────────────── */
+{
+  id: 'case-6', no: '06', title: '심야 편의점',
+  tagline: '불이 환한 24시간 편의점, 새벽의 이상한 빛.',
+  brief: '밤중의 편의점 앞. 간판·LED 시계·점원의 손을 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__night" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#1b2444"/><stop offset="1" stop-color="#36466b"/>
+  </linearGradient>
+  <linearGradient id="__P__shopglow" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#fff6d8"/><stop offset="1" stop-color="#ffe7b0"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="560" fill="url(#__P__night)"/>
+<path d="M712 54 A30 30 0 1 0 748 96 A24 24 0 1 1 712 54 Z" fill="#ffe9a8"/>
+<g fill="#fff4c8">
+  <circle cx="90" cy="60" r="2.5"/><circle cx="160" cy="36" r="2"/><circle cx="250" cy="70" r="2.2"/>
+  <circle cx="600" cy="40" r="2.5"/><circle cx="470" cy="30" r="2"/><circle cx="780" cy="40" r="2"/>
+</g>
+<g fill="#25304f">
+  <rect x="0" y="300" width="90" height="170"/><rect x="80" y="340" width="70" height="130"/><rect x="140" y="310" width="60" height="160"/>
+</g>
+<g fill="#f2d48c" opacity=".7">
+  <rect x="14" y="322" width="14" height="18"/><rect x="52" y="350" width="14" height="18"/>
+  <rect x="96" y="360" width="12" height="16"/><rect x="156" y="330" width="12" height="16"/>
+</g>
+<rect y="470" width="800" height="90" fill="#4c5872"/>
+<path d="M0 470 H800" stroke="#141b30" stroke-width="4"/>
+<ellipse cx="520" cy="516" rx="290" ry="34" fill="#ffe9a8" opacity=".22"/>
+<g stroke="#10172c" stroke-width="8" stroke-linecap="round">
+  <line x1="52" y1="160" x2="52" y2="470"/>
+  <path d="M52 160 Q52 122 88 122" stroke-width="6"/>
+</g>
+<rect x="80" y="112" width="30" height="16" rx="5" fill="#ffe08f" stroke="#10172c" stroke-width="3"/>
+<circle cx="95" cy="122" r="46" fill="#ffe9a8" opacity=".2"/>
+<rect x="252" y="222" width="538" height="248" rx="6" fill="#fff3d6" stroke="#141b30" stroke-width="4"/>
+<rect x="252" y="150" width="538" height="72" rx="10" fill="#fdf7e6" stroke="#141b30" stroke-width="4"/>
+<text x="442" y="200" text-anchor="middle" font-size="48" font-weight="900" fill="#26304a" letter-spacing="2">24시갼</text>
+<rect x="628" y="160" width="150" height="52" rx="8" fill="#17203a" stroke="#141b30" stroke-width="4"/>
+<text x="703" y="198" text-anchor="middle" class="mono" font-size="32" font-weight="900" fill="#ff5a4f" letter-spacing="2">25:10</text>
+<rect x="272" y="244" width="310" height="196" rx="6" fill="url(#__P__shopglow)" stroke="#141b30" stroke-width="4"/>
+<g>
+  <rect x="284" y="266" width="22" height="28" rx="3" fill="#c4553b"/>
+  <rect x="310" y="270" width="16" height="24" rx="3" fill="#4a7fb5"/>
+  <rect x="330" y="264" width="20" height="30" rx="3" fill="#d99a2b"/>
+  <rect x="356" y="268" width="18" height="26" rx="3" fill="#5f7d63"/>
+  <rect x="382" y="266" width="22" height="28" rx="3" fill="#e9c46a"/>
+  <rect x="410" y="270" width="14" height="24" rx="3" fill="#c4553b"/>
+  <rect x="438" y="264" width="22" height="30" rx="3" fill="#8fb8a6"/>
+  <rect x="466" y="268" width="18" height="26" rx="3" fill="#d99a2b"/>
+  <rect x="490" y="266" width="20" height="28" rx="3" fill="#4a7fb5"/>
+  <rect x="516" y="270" width="16" height="24" rx="3" fill="#c4553b"/>
+  <rect x="540" y="264" width="24" height="30" rx="3" fill="#5f7d63"/>
+  <rect x="286" y="318" width="18" height="26" rx="3" fill="#d99a2b"/>
+  <rect x="310" y="314" width="22" height="30" rx="3" fill="#8fb8a6"/>
+  <rect x="338" y="320" width="16" height="24" rx="3" fill="#c4553b"/>
+  <rect x="360" y="316" width="20" height="28" rx="3" fill="#4a7fb5"/>
+  <rect x="386" y="314" width="18" height="30" rx="3" fill="#e9c46a"/>
+  <rect x="410" y="318" width="22" height="26" rx="3" fill="#5f7d63"/>
+  <rect x="440" y="316" width="16" height="28" rx="3" fill="#c4553b"/>
+  <rect x="462" y="314" width="20" height="30" rx="3" fill="#d99a2b"/>
+  <rect x="488" y="318" width="18" height="26" rx="3" fill="#8fb8a6"/>
+  <rect x="512" y="316" width="22" height="28" rx="3" fill="#4a7fb5"/>
+  <rect x="540" y="318" width="18" height="26" rx="3" fill="#c4553b"/>
+  <rect x="288" y="370" width="20" height="28" rx="3" fill="#4a7fb5"/>
+  <rect x="314" y="366" width="18" height="32" rx="3" fill="#c4553b"/>
+  <rect x="338" y="372" width="22" height="26" rx="3" fill="#d99a2b"/>
+  <rect x="366" y="368" width="16" height="30" rx="3" fill="#5f7d63"/>
+  <rect x="388" y="370" width="20" height="28" rx="3" fill="#e9c46a"/>
+  <rect x="414" y="366" width="18" height="32" rx="3" fill="#8fb8a6"/>
+  <rect x="438" y="372" width="22" height="26" rx="3" fill="#c4553b"/>
+  <rect x="466" y="368" width="16" height="30" rx="3" fill="#d99a2b"/>
+  <rect x="488" y="370" width="20" height="28" rx="3" fill="#4a7fb5"/>
+  <rect x="514" y="366" width="18" height="32" rx="3" fill="#5f7d63"/>
+  <rect x="540" y="372" width="22" height="26" rx="3" fill="#d99a2b"/>
+</g>
+<g fill="#c9a26b" stroke="#141b30" stroke-width="3">
+  <rect x="280" y="294" width="294" height="12" rx="3"/>
+  <rect x="280" y="346" width="294" height="12" rx="3"/>
+  <rect x="280" y="398" width="294" height="12" rx="3"/>
+</g>
+<line x1="427" y1="244" x2="427" y2="440" stroke="#141b30" stroke-width="4"/>
+<rect x="606" y="244" width="100" height="226" rx="6" fill="#ffe9b8" stroke="#141b30" stroke-width="4"/>
+<rect x="616" y="254" width="80" height="106" rx="4" fill="#fff7dc" stroke="#141b30" stroke-width="3"/>
+<rect x="616" y="370" width="80" height="82" rx="4" fill="#f6d79a" stroke="#141b30" stroke-width="3"/>
+<line x1="686" y1="380" x2="686" y2="410" stroke="#141b30" stroke-width="5" stroke-linecap="round"/>
+<circle cx="654" cy="296" r="16" fill="#c4553b" opacity=".85"/>
+<rect x="706" y="244" width="84" height="226" fill="#f6d79a" stroke="#141b30" stroke-width="4"/>
+<rect x="720" y="278" width="56" height="94" rx="6" fill="#c4553b" stroke="#141b30" stroke-width="3"/>
+<circle cx="748" cy="312" r="14" fill="#fff3d6"/>
+<rect x="730" y="338" width="36" height="5" rx="2.5" fill="#fff3d6"/>
+<rect x="730" y="350" width="24" height="5" rx="2.5" fill="#fff3d6"/>
+<g>
+  <ellipse cx="200" cy="488" rx="46" ry="7" fill="#141b30" opacity=".45"/>
+  <ellipse cx="188" cy="486" rx="11" ry="6" fill="#141b30"/>
+  <ellipse cx="212" cy="486" rx="11" ry="6" fill="#141b30"/>
+  <rect x="168" y="404" width="62" height="80" rx="16" fill="#4e8a72" stroke="#141b30" stroke-width="4"/>
+  <rect x="186" y="406" width="26" height="46" rx="6" fill="#fff3d6" opacity=".85"/>
+  <circle cx="199" cy="378" r="24" fill="#f2c79f" stroke="#141b30" stroke-width="4"/>
+  <path d="M175 370 Q199 342 223 370 Z" fill="#c4553b" stroke="#141b30" stroke-width="4"/>
+  <rect x="172" y="365" width="56" height="9" rx="4.5" fill="#c4553b" stroke="#141b30" stroke-width="3"/>
+  <circle cx="191" cy="382" r="2.5" fill="#141b30"/><circle cx="207" cy="382" r="2.5" fill="#141b30"/>
+  <path d="M192 390 Q199 396 206 390" fill="none" stroke="#141b30" stroke-width="2.5" stroke-linecap="round"/>
+  <path d="M172 420 Q156 440 160 462" fill="none" stroke="#4e8a72" stroke-width="14" stroke-linecap="round"/>
+  <path d="M226 418 Q244 400 250 374" fill="none" stroke="#4e8a72" stroke-width="14" stroke-linecap="round"/>
+  <g transform="translate(254,352)">
+    <g fill="#f2c79f" stroke="#141b30" stroke-width="2.4">
+      <rect x="-24" y="-32" width="7.5" height="22" rx="3.75" transform="rotate(-15 -20 -10)"/>
+      <rect x="-15" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(-8 -11 -10)"/>
+      <rect x="-6" y="-41" width="7.5" height="28" rx="3.75"/>
+      <rect x="3" y="-41" width="7.5" height="28" rx="3.75" transform="rotate(4 7 -10)"/>
+      <rect x="12" y="-38" width="7.5" height="26" rx="3.75" transform="rotate(12 16 -10)"/>
+      <rect x="21" y="-28" width="7.5" height="20" rx="3.75" transform="rotate(34 24 -10)"/>
+    </g>
+    <circle r="14" fill="#f2c79f" stroke="#141b30" stroke-width="3.5"/>
+  </g>
+</g>
+`,
+  clues: [
+    { id:'c1', x:442, y:190, r:68, tag:'가게 간판', hint:'편의점 간판 글자',
+      title:'간판 「24시갼」', desc:'「24시간」의 「간」이 「갼」으로 잘못 적혀 있어요.' },
+    { id:'c2', x:703, y:188, r:50, tag:'LED 시계', hint:'간판 오른쪽 LED 시계',
+      title:'LED 시계 「25:10」', desc:'하루는 24시까지인데, 시계가 25시 10분을 가리키고 있어요.' },
+    { id:'c3', x:254, y:340, r:52, tag:'점원의 손', hint:'손을 흔드는 점원',
+      title:'점원 손가락 6개', desc:'손을 흔드는 점원의 손가락을 세어 보면 여섯 개예요.' }
+  ]
+},
+
+/* ───────────────── 사건 07 · 겨울 눈사람 마을 ───────────────── */
+{
+  id: 'case-7', no: '07', title: '겨울 눈사람 마을',
+  tagline: '눈 내리는 축제 마을, 눈사람이 수상하게 웃고 있어요.',
+  brief: '겨울 축제 마을. 현수막·눈사람의 팔·눈사람 그림자를 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__winter" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#9db9d6"/><stop offset=".6" stop-color="#d3e4f0"/><stop offset="1" stop-color="#eef5fa"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="560" fill="url(#__P__winter)"/>
+<circle cx="692" cy="96" r="66" fill="#ffe9b0" opacity=".35"/>
+<circle cx="692" cy="96" r="42" fill="#ffe08f"/>
+<g stroke="#ffe08f" stroke-width="5" stroke-linecap="round">
+  <line x1="692" y1="36" x2="692" y2="22"/><line x1="742" y1="60" x2="752" y2="48"/>
+  <line x1="642" y1="60" x2="632" y2="48"/><line x1="762" y1="96" x2="778" y2="96"/>
+</g>
+<path d="M0 330 Q120 280 240 320 Q360 290 480 322 Q600 288 800 326 L800 420 L0 420 Z" fill="#c3d7e8"/>
+<g>
+  <rect x="184" y="258" width="20" height="38" fill="#9a6b4a" stroke="#26304a" stroke-width="3"/>
+  <circle cx="196" cy="244" r="8" fill="#fff" opacity=".8"/>
+  <circle cx="206" cy="228" r="10" fill="#fff" opacity=".75"/>
+  <circle cx="192" cy="212" r="12" fill="#fff" opacity=".7"/>
+  <rect x="56" y="296" width="170" height="100" fill="#c99c6f" stroke="#26304a" stroke-width="4"/>
+  <path d="M40 300 L141 248 L242 300 Z" fill="#8a5a36" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M62 292 Q100 270 141 252 Q182 270 220 292 Q180 286 141 274 Q102 286 62 292 Z" fill="#f7fbff"/>
+  <rect x="80" y="318" width="44" height="38" fill="#ffd98a" stroke="#26304a" stroke-width="3"/>
+  <line x1="102" y1="318" x2="102" y2="356" stroke="#26304a" stroke-width="2.5"/>
+  <line x1="80" y1="337" x2="124" y2="337" stroke="#26304a" stroke-width="2.5"/>
+  <rect x="142" y="318" width="34" height="38" fill="#ffd98a" stroke="#26304a" stroke-width="3"/>
+  <rect x="190" y="330" width="28" height="66" fill="#7a5230" stroke="#26304a" stroke-width="3"/>
+</g>
+<g>
+  <rect x="420" y="266" width="18" height="40" fill="#9a6b4a" stroke="#26304a" stroke-width="3"/>
+  <circle cx="430" cy="250" r="8" fill="#fff" opacity=".8"/>
+  <circle cx="440" cy="236" r="10" fill="#fff" opacity=".75"/>
+  <rect x="300" y="306" width="152" height="90" fill="#d9b08c" stroke="#26304a" stroke-width="4"/>
+  <path d="M286 310 L376 262 L466 310 Z" fill="#7a4e40" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M308 304 Q342 286 376 268 Q410 286 444 304 Q408 298 376 288 Q344 298 308 304 Z" fill="#f7fbff"/>
+  <rect x="322" y="330" width="40" height="36" fill="#ffd98a" stroke="#26304a" stroke-width="3"/>
+  <rect x="386" y="330" width="40" height="36" fill="#ffd98a" stroke="#26304a" stroke-width="3"/>
+  <line x1="342" y1="330" x2="342" y2="366" stroke="#26304a" stroke-width="2.5"/>
+  <line x1="406" y1="330" x2="406" y2="366" stroke="#26304a" stroke-width="2.5"/>
+</g>
+<g>
+  <rect x="560" y="316" width="132" height="82" fill="#b78a63" stroke="#26304a" stroke-width="4"/>
+  <path d="M548 320 L626 278 L704 320 Z" fill="#8a5a36" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <path d="M568 314 Q600 296 626 284 Q652 296 684 314 Q650 308 626 298 Q602 308 568 314 Z" fill="#f7fbff"/>
+  <rect x="582" y="342" width="36" height="34" fill="#ffd98a" stroke="#26304a" stroke-width="3"/>
+  <rect x="640" y="346" width="30" height="52" fill="#7a5230" stroke="#26304a" stroke-width="3"/>
+</g>
+<path d="M0 396 Q200 378 400 394 Q600 408 800 390 L800 560 L0 560 Z" fill="#f5fafe"/>
+<path d="M0 396 Q200 378 400 394 Q600 408 800 390" fill="none" stroke="#26304a" stroke-width="4"/>
+<path d="M56 396 L6 420 L150 424 L226 396 Z" fill="#a9c0d6" opacity=".55"/>
+<path d="M300 396 L252 420 L392 424 L452 396 Z" fill="#a9c0d6" opacity=".55"/>
+<path d="M560 398 L512 422 L640 426 L692 398 Z" fill="#a9c0d6" opacity=".55"/>
+<g>
+  <rect x="30" y="380" width="12" height="30" fill="#6b4327"/>
+  <path d="M36 296 L4 356 L68 356 Z M36 330 L0 392 L72 392 Z" fill="#3d6b52" stroke="#26304a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M36 300 L20 330 L52 330 Z M36 336 L16 366 L56 366 Z" fill="#f7fbff" opacity=".9"/>
+  <rect x="490" y="372" width="12" height="34" fill="#6b4327"/>
+  <path d="M496 300 L464 360 L528 360 Z M496 336 L458 398 L534 398 Z" fill="#3d6b52" stroke="#26304a" stroke-width="3" stroke-linejoin="round"/>
+  <path d="M496 304 L480 334 L512 334 Z M496 342 L476 372 L516 372 Z" fill="#f7fbff" opacity=".9"/>
+</g>
+<rect x="98" y="30" width="14" height="116" fill="#8a5a36" stroke="#26304a" stroke-width="3"/>
+<rect x="688" y="30" width="14" height="116" fill="#8a5a36" stroke="#26304a" stroke-width="3"/>
+<path d="M112 58 Q170 68 232 62" fill="none" stroke="#26304a" stroke-width="3"/>
+<path d="M568 62 Q630 68 688 58" fill="none" stroke="#26304a" stroke-width="3"/>
+<path d="M230 50 Q400 42 570 50 L570 112 Q400 124 230 112 Z" fill="#fff6e2" stroke="#26304a" stroke-width="4"/>
+<text x="400" y="98" text-anchor="middle" font-size="46" font-weight="900" fill="#1f2a44" letter-spacing="2">겨울 축게</text>
+<g>
+  <ellipse cx="170" cy="506" rx="58" ry="12" fill="#a9c0d6" opacity=".85" transform="rotate(-4 170 506)"/>
+  <path d="M196 376 Q222 388 248 376 L246 390 Q222 402 198 390 Z" fill="#c4553b" stroke="#26304a" stroke-width="3"/>
+  <path d="M242 388 L250 416 L238 418 L234 392 Z" fill="#c4553b" stroke="#26304a" stroke-width="3"/>
+  <circle cx="222" cy="452" r="48" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="222" cy="398" r="34" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="222" cy="352" r="25" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="222" cy="424" r="4" fill="#26304a"/><circle cx="222" cy="440" r="4" fill="#26304a"/><circle cx="222" cy="456" r="4" fill="#26304a"/>
+  <path d="M196 336 L248 336 L242 304 L202 304 Z" fill="#c4553b" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="212" cy="348" r="3" fill="#26304a"/><circle cx="232" cy="348" r="3" fill="#26304a"/>
+  <path d="M222 356 L246 362 L222 366 Z" fill="#e8862f" stroke="#26304a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M210 370 Q222 377 234 370" fill="none" stroke="#26304a" stroke-width="2.5" stroke-linecap="round"/>
+  <g stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M190 398 L150 374 M158 380 L146 362 M164 386 L150 390"/>
+    <path d="M254 398 L296 374 M288 380 L300 362 M286 388 L300 392"/>
+    <path d="M254 414 L304 440 M296 428 L310 448 M298 444 L312 438"/>
+  </g>
+</g>
+<g>
+  <path d="M558 392 Q590 404 622 392 L620 406 Q590 418 560 406 Z" fill="#4a7fb5" stroke="#26304a" stroke-width="3"/>
+  <circle cx="590" cy="464" r="46" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="590" cy="414" r="32" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="590" cy="372" r="23" fill="#fdfeff" stroke="#26304a" stroke-width="4"/>
+  <circle cx="590" cy="436" r="4" fill="#26304a"/><circle cx="590" cy="452" r="4" fill="#26304a"/>
+  <circle cx="581" cy="368" r="3" fill="#26304a"/><circle cx="599" cy="368" r="3" fill="#26304a"/>
+  <path d="M590 376 L568 382 L590 386 Z" fill="#e8862f" stroke="#26304a" stroke-width="2.5" stroke-linejoin="round"/>
+  <path d="M580 388 Q590 394 600 388" fill="none" stroke="#26304a" stroke-width="2.5" stroke-linecap="round"/>
+  <g stroke="#6b4423" stroke-width="6" stroke-linecap="round" fill="none">
+    <path d="M560 414 L524 392 M528 396 L516 380"/>
+    <path d="M620 414 L656 392 M646 396 L660 382"/>
+  </g>
+</g>
+<ellipse cx="664" cy="506" rx="66" ry="14" fill="#8eaecb" opacity=".95" transform="rotate(4 664 506)"/>
+<g fill="#fff">
+  <circle cx="60" cy="120" r="3"/><circle cx="140" cy="180" r="2.5"/><circle cx="220" cy="70" r="3"/>
+  <circle cx="300" cy="150" r="2.5"/><circle cx="480" cy="80" r="3"/><circle cx="540" cy="200" r="2.5"/>
+  <circle cx="600" cy="140" r="3"/><circle cx="760" cy="180" r="2.5"/><circle cx="420" cy="230" r="2.5"/>
+  <circle cx="80" cy="260" r="2.5"/><circle cx="340" cy="60" r="2.5"/><circle cx="700" cy="240" r="3"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:400, y:92, r:68, tag:'축제 현수막', hint:'마을 입구 현수막',
+      title:'현수막 「겨울 축게」', desc:'「겨울 축제」의 「제」가 「게」로 바뀌어 있어요.' },
+    { id:'c2', x:660, y:498, r:54, tag:'눈사람 그림자', hint:'오른쪽 눈사람 발밑 그림자',
+      title:'눈사람 그림자 방향', desc:'해는 오른쪽 위에 있는데, 오른쪽 눈사람의 그림자가 해 쪽(오른쪽)으로 드리워져 있어요.' },
+    { id:'c3', x:286, y:408, r:58, tag:'눈사람의 팔', hint:'왼쪽 눈사람의 나뭇가지 팔',
+      title:'눈사람 팔이 3개', desc:'왼쪽 눈사람에게 나뭇가지 팔이 두 개가 아니라 세 개 달려 있어요.' }
+  ]
+},
+
+/* ───────────────── 사건 08 · 여름 해변 ───────────────── */
+{
+  id: 'case-8', no: '08', title: '여름 해변',
+  tagline: '파도와 모래사장, 돋보기로 한 줄 한 줄 훑어보세요.',
+  brief: '한낮의 해변. 입간판·파라솔 그림자·모래 위 발자국을 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__beachsky" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#7fc8d8"/><stop offset="1" stop-color="#ffe9bd"/>
+  </linearGradient>
+  <linearGradient id="__P__sea" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#3f9db5"/><stop offset="1" stop-color="#6cc3d2"/>
+  </linearGradient>
+</defs>
+<rect width="800" height="560" fill="url(#__P__beachsky)"/>
+<circle cx="92" cy="70" r="58" fill="#ffe9a0" opacity=".4"/>
+<circle cx="92" cy="70" r="38" fill="#ffd866"/>
+<g stroke="#ffd866" stroke-width="5" stroke-linecap="round">
+  <line x1="92" y1="24" x2="92" y2="10"/><line x1="36" y1="42" x2="24" y2="32"/><line x1="148" y1="42" x2="160" y2="32"/>
+  <line x1="20" y1="74" x2="34" y2="72"/><line x1="150" y1="72" x2="164" y2="74"/>
+</g>
+<g fill="#fff9ea" opacity=".9">
+  <ellipse cx="600" cy="70" rx="58" ry="16"/><ellipse cx="636" cy="56" rx="36" ry="14"/><ellipse cx="360" cy="56" rx="40" ry="12"/>
+</g>
+<rect y="196" width="800" height="200" fill="url(#__P__sea)"/>
+<path d="M0 196 H800" stroke="#26304a" stroke-width="3" opacity=".5"/>
+<g stroke="#fff6dc" stroke-width="3.5" fill="none" stroke-linecap="round" opacity=".8">
+  <path d="M60 232 q18 -10 36 0 q18 10 36 0"/>
+  <path d="M420 246 q18 -10 36 0 q18 10 36 0"/>
+  <path d="M640 226 q18 -10 36 0 q18 10 36 0"/>
+  <path d="M200 268 q18 -10 36 0 q18 10 36 0"/>
+  <path d="M520 280 q18 -10 36 0 q18 10 36 0"/>
+</g>
+<g>
+  <path d="M608 236 L660 236 L650 252 L618 252 Z" fill="#c4553b" stroke="#26304a" stroke-width="3"/>
+  <line x1="634" y1="236" x2="634" y2="196" stroke="#26304a" stroke-width="3"/>
+  <path d="M634 198 L662 232 L634 232 Z" fill="#fff6e2" stroke="#26304a" stroke-width="3"/>
+</g>
+<g stroke="#26304a" stroke-width="3" fill="none" stroke-linecap="round">
+  <path d="M420 120 q10 -10 20 0 q10 -10 20 0"/><path d="M480 96 q8 -8 16 0 q8 -8 16 0"/>
+</g>
+<path d="M0 372 Q200 356 420 372 Q620 386 800 366 L800 560 L0 560 Z" fill="#f3d79a"/>
+<path d="M0 360 Q200 344 420 360 Q620 374 800 354" fill="none" stroke="#fff9ea" stroke-width="8" opacity=".8"/>
+<path d="M0 372 Q200 356 420 372 Q620 386 800 366" fill="none" stroke="#26304a" stroke-width="4"/>
+<rect x="62" y="188" width="18" height="232" fill="#b07a4e" stroke="#26304a" stroke-width="4"/>
+<rect x="312" y="188" width="18" height="232" fill="#b07a4e" stroke="#26304a" stroke-width="4"/>
+<rect x="50" y="112" width="292" height="76" rx="14" fill="#fff4d6" stroke="#26304a" stroke-width="4"/>
+<text x="196" y="168" text-anchor="middle" font-size="52" font-weight="900" fill="#1f2a44" letter-spacing="2">해수육장</text>
+<g>
+  <line x1="520" y1="352" x2="520" y2="500" stroke="#26304a" stroke-width="6"/>
+  <path d="M432 356 Q520 258 608 356 Z" fill="#c4553b" stroke="#26304a" stroke-width="4"/>
+  <path d="M468 356 Q494 300 520 286 Q546 300 572 356 Z" fill="#f8e7cc"/>
+  <path d="M432 356 Q446 370 460 356 Q474 370 488 356 Q502 370 516 356 Q530 370 544 356 Q558 370 572 356 Q586 370 600 356" fill="none" stroke="#26304a" stroke-width="4" stroke-linejoin="round"/>
+  <circle cx="520" cy="268" r="6" fill="#26304a"/>
+  <rect x="448" y="436" width="150" height="50" rx="8" fill="#4a7fb5" stroke="#26304a" stroke-width="3" transform="rotate(-4 523 461)"/>
+  <line x1="486" y1="438" x2="486" y2="486" stroke="#fff6e2" stroke-width="6" transform="rotate(-4 523 461)"/>
+  <line x1="560" y1="438" x2="560" y2="486" stroke="#fff6e2" stroke-width="6" transform="rotate(-4 523 461)"/>
+</g>
+<ellipse cx="430" cy="498" rx="84" ry="15" fill="#c79b55" opacity=".7" transform="rotate(-5 430 498)"/>
+<g transform="translate(230,505) rotate(-12)">
+  <ellipse cx="0" cy="8" rx="22" ry="30" fill="#c79b55" stroke="#7a5a2a" stroke-width="2.5"/>
+  <circle cx="0" cy="42" r="13" fill="#c79b55" stroke="#7a5a2a" stroke-width="2.5"/>
+  <g fill="#c79b55" stroke="#7a5a2a" stroke-width="2.5">
+    <circle cx="-24" cy="-30" r="5.5"/><circle cx="-12" cy="-38" r="5.5"/><circle cx="1" cy="-42" r="5.5"/>
+    <circle cx="14" cy="-38" r="5.5"/><circle cx="25" cy="-30" r="5.5"/><circle cx="33" cy="-18" r="5.5"/>
+  </g>
+</g>
+<g>
+  <ellipse cx="150" cy="530" rx="22" ry="6" fill="#c79b55"/>
+  <circle cx="118" cy="510" r="22" fill="#fff6e2" stroke="#26304a" stroke-width="3.5"/>
+  <path d="M118 488 Q136 500 134 524 Q122 516 118 510 Z" fill="#c4553b"/>
+  <path d="M96 508 Q108 496 118 510 Q106 522 96 508 Z" fill="#4a7fb5"/>
+  <path d="M118 532 Q130 522 136 508" fill="none" stroke="#26304a" stroke-width="2.5" opacity=".5"/>
+</g>
+<g>
+  <rect x="676" y="468" width="28" height="38" fill="#e9c46a" stroke="#26304a" stroke-width="3"/>
+  <rect x="704" y="452" width="34" height="54" fill="#e9c46a" stroke="#26304a" stroke-width="3"/>
+  <rect x="742" y="468" width="28" height="38" fill="#e9c46a" stroke="#26304a" stroke-width="3"/>
+  <rect x="700" y="446" width="42" height="10" rx="2" fill="#d99a2b" stroke="#26304a" stroke-width="3"/>
+  <line x1="721" y1="446" x2="721" y2="422" stroke="#26304a" stroke-width="3"/>
+  <path d="M721 422 L746 430 L721 438 Z" fill="#c4553b" stroke="#26304a" stroke-width="2.5"/>
+  <path d="M714 506 L714 486 Q721 478 728 486 L728 506 Z" fill="#b07a4e" stroke="#26304a" stroke-width="2.5"/>
+  <ellipse cx="740" cy="512" rx="52" ry="9" fill="#c79b55"/>
+</g>
+`,
+  clues: [
+    { id:'c1', x:196, y:150, r:94, tag:'입간판', hint:'모래사장 입구의 간판',
+      title:'입간판 「해수육장」', desc:'「해수욕장」의 「욕」이 「육」으로 적혀 있어요.' },
+    { id:'c2', x:436, y:492, r:56, tag:'파라솔 그림자', hint:'파라솔 발밑 모래 위 그림자',
+      title:'파라솔 그림자 방향', desc:'해는 왼쪽 위에 있는데, 파라솔 그림자가 오른쪽이 아니라 왼쪽(해 쪽)으로 드리워져 있어요.' },
+    { id:'c3', x:232, y:484, r:58, tag:'모래 위 발자국', hint:'모래사장 왼쪽 아래 발자국',
+      title:'발자국 발가락 6개', desc:'모래 위에 찍힌 발자국, 발가락을 세어 보면 여섯 개예요.' }
+  ]
+},
+
+/* ───────────────── 사건 09 · 한밤중 우체국 ───────────────── */
+{
+  id: 'case-9', no: '09', title: '한밤중 우체국',
+  tagline: '아무도 없는 우체국 골목, 달력부터 확인해 보세요.',
+  brief: '한밤중의 우체국 골목. 우체통·벽 달력·집배원의 그림자를 살펴보세요.',
+  art: `
+<defs>
+  <linearGradient id="__P__postnight" x1="0" y1="0" x2="0" y2="1">
+    <stop offset="0" stop-color="#141d38"/><stop offset="1" stop-color="#2b3a5e"/>
+  </linearGradient>
+  <radialGradient id="__P__lampglow" cx=".5" cy=".5" r=".5">
+    <stop offset="0" stop-color="#ffdf9a" stop-opacity=".8"/><stop offset="1" stop-color="#ffdf9a" stop-opacity="0"/>
+  </radialGradient>
+</defs>
+<rect width="800" height="560" fill="url(#__P__postnight)"/>
+<path d="M120 56 A26 26 0 1 0 150 92 A20 20 0 1 1 120 56 Z" fill="#ffe9a8"/>
+<g fill="#fff4c8">
+  <circle cx="60" cy="40" r="2.2"/><circle cx="220" cy="52" r="2"/><circle cx="290" cy="30" r="2.5"/>
+  <circle cx="420" cy="44" r="2"/><circle cx="560" cy="30" r="2.2"/><circle cx="640" cy="60" r="2"/>
+</g>
+<g fill="#202b4a">
+  <rect x="0" y="300" width="110" height="170"/><rect x="100" y="270" width="80" height="200"/><rect x="170" y="320" width="70" height="150"/>
+</g>
+<g fill="#f2d48c" opacity=".55">
+  <rect x="22" y="330" width="14" height="18"/><rect x="120" y="300" width="12" height="16"/><rect x="188" y="346" width="12" height="16"/>
+</g>
+<rect y="470" width="800" height="90" fill="#3a4664"/>
+<path d="M0 470 H800" stroke="#0f1629" stroke-width="4"/>
+<g stroke="#10172c" stroke-width="8" stroke-linecap="round" fill="none">
+  <line x1="786" y1="46" x2="786" y2="186"/>
+  <path d="M786 60 Q764 44 738 56" stroke-width="6"/>
+</g>
+<circle cx="718" cy="68" r="95" fill="url(#__P__lampglow)"/>
+<circle cx="718" cy="68" r="14" fill="#ffe08f" stroke="#10172c" stroke-width="4"/>
+<rect x="708" y="48" width="20" height="10" rx="3" fill="#26304a"/>
+<rect x="330" y="178" width="460" height="292" rx="6" fill="#efe0bf" stroke="#10172c" stroke-width="4"/>
+<rect x="314" y="166" width="482" height="24" rx="6" fill="#7a5230" stroke="#10172c" stroke-width="4"/>
+<text x="466" y="270" text-anchor="middle" font-size="26" font-weight="800" fill="#1f2a44" letter-spacing="6">우체국</text>
+<rect x="366" y="286" width="200" height="130" rx="6" fill="#ffe2a0" stroke="#10172c" stroke-width="4"/>
+<line x1="466" y1="286" x2="466" y2="416" stroke="#10172c" stroke-width="4"/>
+<rect x="366" y="384" width="200" height="32" fill="#c99c6f" stroke="#10172c" stroke-width="3"/>
+<rect x="384" y="368" width="30" height="16" rx="2" fill="#fff6e2" stroke="#10172c" stroke-width="2.5"/>
+<rect x="392" y="360" width="30" height="16" rx="2" fill="#fff6e2" stroke="#10172c" stroke-width="2.5"/>
+<circle cx="528" cy="336" r="14" fill="#b78a63" stroke="#10172c" stroke-width="3"/>
+<rect x="508" y="350" width="40" height="24" rx="8" fill="#5f7d63" stroke="#10172c" stroke-width="3"/>
+<path d="M514 330 Q528 314 542 330 Z" fill="#3f5f8f" stroke="#10172c" stroke-width="3"/>
+<rect x="596" y="310" width="92" height="160" rx="6" fill="#5d7896" stroke="#10172c" stroke-width="4"/>
+<rect x="606" y="320" width="72" height="72" rx="4" fill="#ffd98a" stroke="#10172c" stroke-width="3"/>
+<circle cx="676" cy="398" r="5" fill="#10172c"/>
+<line x1="742" y1="200" x2="742" y2="214" stroke="#10172c" stroke-width="3"/>
+<rect x="700" y="214" width="84" height="40" rx="6" fill="#c4553b" stroke="#10172c" stroke-width="4"/>
+<rect x="700" y="240" width="84" height="14" fill="#c4553b"/>
+<rect x="700" y="214" width="84" height="116" rx="6" fill="none" stroke="#10172c" stroke-width="4"/>
+<rect x="702" y="252" width="80" height="76" fill="#fffaf0"/>
+<rect x="700" y="214" width="84" height="116" rx="6" fill="none" stroke="#10172c" stroke-width="4"/>
+<text x="742" y="244" text-anchor="middle" font-size="22" font-weight="900" fill="#fff6e2">2월</text>
+<text x="742" y="304" text-anchor="middle" font-size="46" font-weight="900" fill="#1f2a44">30</text>
+<g fill="#b9b0a0"><circle cx="716" cy="318" r="2.5"/><circle cx="726" cy="318" r="2.5"/><circle cx="736" cy="318" r="2.5"/><circle cx="746" cy="318" r="2.5"/><circle cx="756" cy="318" r="2.5"/><circle cx="766" cy="318" r="2.5"/></g>
+<path d="M684 90 L728 84 L636 470 L240 470 Z" fill="#ffe9b0" opacity=".16"/>
+<ellipse cx="74" cy="476" rx="44" ry="9" fill="#10172c" opacity=".5"/>
+<g>
+  <path d="M86 348 Q86 300 150 300 Q214 300 214 348 Z" fill="#c9472f" stroke="#10172c" stroke-width="4"/>
+  <rect x="86" y="340" width="128" height="134" rx="14" fill="#c9472f" stroke="#10172c" stroke-width="4"/>
+  <rect x="100" y="358" width="100" height="14" rx="7" fill="#10172c"/>
+  <rect x="96" y="390" width="108" height="48" rx="8" fill="#fff4d6" stroke="#10172c" stroke-width="4"/>
+  <text x="150" y="426" text-anchor="middle" font-size="30" font-weight="900" fill="#1f2a44">우채통</text>
+  <rect x="90" y="452" width="120" height="22" rx="6" fill="#8f2f1d" stroke="#10172c" stroke-width="4"/>
+</g>
+<g>
+  <rect x="452" y="440" width="15" height="38" rx="6" fill="#26304a"/>
+  <rect x="474" y="440" width="15" height="38" rx="6" fill="#26304a"/>
+  <path d="M438 396 Q470 374 502 396 L500 444 L440 444 Z" fill="#3f5f8f" stroke="#10172c" stroke-width="4"/>
+  <circle cx="470" cy="366" r="22" fill="#f2c79f" stroke="#10172c" stroke-width="4"/>
+  <path d="M448 358 Q470 334 492 358 Z" fill="#3f5f8f" stroke="#10172c" stroke-width="4"/>
+  <rect x="444" y="353" width="54" height="9" rx="4.5" fill="#3f5f8f" stroke="#10172c" stroke-width="3"/>
+  <circle cx="462" cy="370" r="2.5" fill="#10172c"/><circle cx="478" cy="370" r="2.5" fill="#10172c"/>
+  <path d="M462 378 Q470 384 478 378" fill="none" stroke="#10172c" stroke-width="2.5" stroke-linecap="round"/>
+  <rect x="494" y="392" width="42" height="40" rx="8" fill="#b07a4e" stroke="#10172c" stroke-width="4" transform="rotate(8 515 412)"/>
+  <rect x="508" y="382" width="24" height="16" rx="2" fill="#fff4d6" stroke="#10172c" stroke-width="2.5" transform="rotate(8 520 390)"/>
+  <path d="M446 404 Q424 390 408 384" stroke="#3f5f8f" stroke-width="14" fill="none" stroke-linecap="round"/>
+  <rect x="388" y="372" width="26" height="18" rx="2" fill="#fff4d6" stroke="#10172c" stroke-width="2.5" transform="rotate(-10 400 380)"/>
+</g>
+<ellipse cx="548" cy="474" rx="56" ry="11" fill="#10172c" opacity=".55" transform="rotate(3 548 474)"/>
+`,
+  clues: [
+    { id:'c1', x:150, y:412, r:58, tag:'우체통', hint:'골목의 빨간 우체통',
+      title:'우체통 「우채통」', desc:'「우체통」의 「체」가 「채」로 잘못 적혀 있어요.' },
+    { id:'c2', x:742, y:272, r:54, tag:'벽 달력', hint:'우체국 벽에 걸린 달력',
+      title:'달력 「2월 30일」', desc:'벽 달력에 2월 30일이 적혀 있어요. 2월은 윤년에도 29일까지만 있죠.' },
+    { id:'c3', x:548, y:470, r:54, tag:'집배원 그림자', hint:'가로등 아래 집배원 발밑',
+      title:'집배원 그림자 방향', desc:'가로등 불빛은 오른쪽 위에서 오는데, 집배원 그림자가 왼쪽이 아니라 오른쪽(불빛 쪽)으로 드리워져 있어요.' }
+  ]
+}
+
+];
+(function () {
+  'use strict';
+
+  var STORE_KEY = 'pixel-detective.v1';
+  var LIVE_URL = 'https://zciop.github.io/pixel-detective/';
+  var MAX_MISTAKES = 3;
+  var MAX_HINTS = 3;
+
+  var $ = function (sel) { return document.querySelector(sel); };
+  var SVG_NS = 'http://www.w3.org/2000/svg';
+
+  var state = {
+    screen: 'title',
+    caseIndex: -1,
+    found: new Set(),
+    foundOrder: [],
+    mistakes: 0,
+    hintsLeft: MAX_HINTS,
+    hintsUsed: 0,
+    hintClueId: null,
+    elapsed: 0,
+    startAt: 0,
+    timerId: null,
+    solveTimer: null,
+    failTimer: null,
+    finished: false,
+    newBest: false,
+    resultStars: 0,
+    resultTime: 0
+  };
+
+  /* ───────── helpers ───────── */
+  function fmtTime(sec) {
+    sec = Math.max(0, Math.floor(sec || 0));
+    var m = Math.floor(sec / 60);
+    var s = sec % 60;
+    return (m < 10 ? '0' : '') + m + ':' + (s < 10 ? '0' : '') + s;
+  }
+  function starStr(n) { return '★'.repeat(n) + '☆'.repeat(3 - n); }
+  function starsInline(n) { return '★'.repeat(n) + '<span class="off">' + '☆'.repeat(3 - n) + '</span>'; }
+  function prefersReducedMotion() {
+    return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+  }
+  function calcStars(mistakes, hintsUsed) {
+    if (mistakes === 0 && hintsUsed === 0) return 3;
+    if (mistakes <= 1 && hintsUsed <= 1) return 2;
+    return 1;
+  }
+
+  function setLive(msg) { $('#live').textContent = msg; }
+  function setStatus(msg, kind) {
+    var el = $('#game-status');
+    el.textContent = msg || '';
+    el.className = 'game-status' + (kind ? ' ' + kind : '');
+  }
+  var toastTimer = null;
+  function showToast(msg) {
+    var el = $('#toast');
+    el.textContent = msg;
+    el.classList.add('show');
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { el.classList.remove('show'); }, 2400);
+  }
+
+  /* ───────── localStorage record store ───────── */
+  function defaultStore() { return { version: 1, cases: {} }; }
+  function loadStore() {
+    try {
+      var raw = localStorage.getItem(STORE_KEY);
+      if (!raw) return defaultStore();
+      var d = JSON.parse(raw);
+      if (!d || typeof d !== 'object' || !d.cases || typeof d.cases !== 'object') return defaultStore();
+      var out = defaultStore();
+      for (var i = 0; i < CASES.length; i++) {
+        var c = CASES[i];
+        var r = d.cases[c.id];
+        if (r && typeof r === 'object' && Number.isFinite(r.bestStars) && Number.isFinite(r.bestTimeSec)) {
+          var bs = Math.max(1, Math.min(3, Math.round(r.bestStars)));
+          out.cases[c.id] = {
+            bestStars: bs,
+            bestTimeSec: Math.max(0, Math.round(r.bestTimeSec)),
+            bestMistakes: Number.isFinite(r.bestMistakes) ? Math.max(0, Math.round(r.bestMistakes)) : 0,
+            clears: Number.isFinite(r.clears) ? Math.max(1, Math.round(r.clears)) : 1,
+            lastStars: Number.isFinite(r.lastStars) ? Math.max(1, Math.min(3, Math.round(r.lastStars))) : bs,
+            lastTimeSec: Number.isFinite(r.lastTimeSec) ? Math.max(0, Math.round(r.lastTimeSec)) : Math.round(r.bestTimeSec),
+            lastSolvedAt: typeof r.lastSolvedAt === 'string' ? r.lastSolvedAt : ''
+          };
+        }
+      }
+      return out;
+    } catch (e) {
+      return defaultStore();
+    }
+  }
+  function saveStore(store) {
+    try { localStorage.setItem(STORE_KEY, JSON.stringify(store)); } catch (e) { /* storage may be unavailable */ }
+  }
+
+  /* ───────── title screen ───────── */
+  function renderTitle() {
+    var store = loadStore();
+    var solved = 0, bestStars = 0;
+    var cards = CASES.map(function (c, i) {
+      var r = store.cases[c.id];
+      var recordHtml;
+      if (r) {
+        solved++;
+        if (r.bestStars > bestStars) bestStars = r.bestStars;
+        recordHtml = '<span class="record-stars" aria-label="최고 별점 ' + r.bestStars + '개">' + starsInline(r.bestStars) + '</span>' +
+          '<span class="record-best">최고 ' + fmtTime(r.bestTimeSec) + '</span>';
+      } else {
+        recordHtml = '<span class="record-best" style="color:var(--ink-faint)">아직 미해결</span><span class="record-best">―</span>';
+      }
+      var seal = r ? '<span class="case-seal">해결 완료</span>' : '';
+      return '<button type="button" class="case-card" data-case="' + i + '" aria-label="사건 ' + c.no + ' ' + c.title + ' 수사 시작하기">' +
+        '<span class="case-preview">' + sceneSVG(c, 'pv' + i, false) + seal + '</span>' +
+        '<span class="case-no">사건 ' + c.no + '</span>' +
+        '<span class="case-title">' + c.title + '</span>' +
+        '<span class="case-tagline">' + c.tagline + '</span>' +
+        '<span class="case-record">' + recordHtml + '</span>' +
+        '</button>';
+    }).join('');
+    var grid = $('#case-grid');
+    grid.innerHTML = cards;
+    Array.prototype.forEach.call(grid.querySelectorAll('.case-card'), function (btn) {
+      btn.addEventListener('click', function () { openCase(Number(btn.getAttribute('data-case'))); });
+    });
+    var summary = $('#record-summary');
+    summary.innerHTML = '해결한 사건 <strong>' + solved + '</strong> / ' + CASES.length + ' · 최고 별점 ' +
+      (bestStars ? '<strong>' + '★'.repeat(bestStars) + '</strong>' : '—');
+  }
+
+  /* ───────── scene svg ───────── */
+  function sceneSVG(c, prefix, withHotspots) {
+    var art = c.art.split('__P__').join(prefix);
+    var hs = '';
+    if (withHotspots) {
+      hs = '<g class="hotspot-layer">' + c.clues.map(function (cl) {
+        return '<circle class="hotspot" data-clue="' + cl.id + '" cx="' + cl.x + '" cy="' + cl.y + '" r="' + cl.r +
+          '" fill="#000" fill-opacity="0" pointer-events="all" tabindex="0" role="button" aria-label="사진 속 살펴볼 곳"></circle>';
+      }).join('') + '</g>';
+    }
+    return '<svg viewBox="0 0 800 560" class="scene-svg"' +
+      (withHotspots ? ' role="group" aria-label="사건 현장 사진"' : ' aria-hidden="true" focusable="false"') +
+      '>' + art + hs + '</svg>';
+  }
+
+  /* ───────── screens ───────── */
+  function showScreen(id) {
+    var screens = document.querySelectorAll('.screen');
+    Array.prototype.forEach.call(screens, function (s) { s.classList.remove('active'); });
+    var el = $('#' + id);
+    if (el) el.classList.add('active');
+    state.screen = id.replace('screen-', '');
+  }
+
+  /* ───────── timer ───────── */
+  function updateTimerText() { $('#timer').textContent = fmtTime(state.elapsed); }
+  function startTimer() {
+    state.startAt = Date.now();
+    state.elapsed = 0;
+    updateTimerText();
+    state.timerId = setInterval(function () {
+      state.elapsed = Math.floor((Date.now() - state.startAt) / 1000);
+      updateTimerText();
+    }, 200);
+  }
+  function stopTimer() {
+    if (state.timerId) { clearInterval(state.timerId); state.timerId = null; }
+    if (state.startAt) {
+      state.elapsed = Math.floor((Date.now() - state.startAt) / 1000);
+      state.startAt = 0;
+      updateTimerText();
+    }
+  }
+
+  /* ───────── game flow ───────── */
+  function openCase(index) {
+    var c = CASES[index];
+    if (!c) return;
+    stopTimer();
+    clearTimeout(state.solveTimer);
+    clearTimeout(state.failTimer);
+    state.caseIndex = index;
+    state.found = new Set();
+    state.foundOrder = [];
+    state.mistakes = 0;
+    state.hintsLeft = MAX_HINTS;
+    state.hintsUsed = 0;
+    state.hintClueId = null;
+    state.elapsed = 0;
+    state.startAt = 0;
+    state.finished = false;
+    state.newBest = false;
+    state.resultStars = 0;
+    state.resultTime = 0;
+
+    $('#game-case-no').textContent = '사건 ' + c.no;
+    $('#game-case-title').textContent = c.title;
+    $('#case-brief').textContent = c.brief;
+    updateTimerText();
+
+    var wrap = $('#scene-wrap');
+    wrap.innerHTML = sceneSVG(c, 'g' + index, true);
+    var svg = wrap.querySelector('svg');
+    svg.addEventListener('click', onSceneClick);
+    svg.addEventListener('keydown', onSceneKey);
+
+    var stamp = $('#stamp');
+    stamp.classList.remove('show');
+
+    renderClueList('');
+    renderHearts(false);
+    renderHintBtn();
+    setStatus('', '');
+    showScreen('screen-game');
+    window.scrollTo(0, 0);
+    startTimer();
+    setLive('사건 ' + c.no + ' ' + c.title + ' 수사 시작. 사진 속 모순 세 가지를 찾아보세요.');
+  }
+
+  function backToTitle() {
+    stopTimer();
+    clearTimeout(state.solveTimer);
+    clearTimeout(state.failTimer);
+    state.finished = true;
+    renderTitle();
+    showScreen('screen-title');
+    window.scrollTo(0, 0);
+  }
+
+  /* ───────── scene interaction ───────── */
+  function onSceneClick(e) {
+    if (state.screen !== 'game' || state.finished) return;
+    var hs = e.target && e.target.closest ? e.target.closest('.hotspot') : null;
+    if (hs) { handleHotspot(hs.getAttribute('data-clue')); return; }
+    var svg = $('#scene-wrap svg');
+    var pt = { x: 400, y: 280 };
+    try {
+      var p = svg.createSVGPoint();
+      p.x = e.clientX; p.y = e.clientY;
+      var m = svg.getScreenCTM();
+      if (m) { var q = p.matrixTransform(m.inverse()); pt = { x: q.x, y: q.y }; }
+    } catch (err) { /* keep center fallback */ }
+    handleMiss(pt.x, pt.y);
+  }
+  function onSceneKey(e) {
+    var hs = e.target && e.target.closest ? e.target.closest('.hotspot') : null;
+    if (!hs) return;
+    if (e.key === 'Enter' || e.key === ' ') {
+      e.preventDefault();
+      if (state.screen === 'game' && !state.finished) handleHotspot(hs.getAttribute('data-clue'));
+    }
+  }
+
+  function handleHotspot(id) {
+    if (state.screen !== 'game' || state.finished) return;
+    var c = CASES[state.caseIndex];
+    var cl = null;
+    for (var i = 0; i < c.clues.length; i++) { if (c.clues[i].id === id) cl = c.clues[i]; }
+    if (!cl) return;
+    if (state.found.has(id)) {
+      setStatus('이미 확보한 단서예요. 다른 곳을 찾아보세요.', 'info');
+      return;
+    }
+    state.found.add(id);
+    state.foundOrder.push(id);
+    if (state.hintClueId === id) { state.hintClueId = null; removeHintRing(); }
+    drawFoundMark(cl, state.foundOrder.length);
+    renderClueList(id);
+    renderHintBtn();
+    showStamp();
+    setStatus('증거 확보! ' + cl.tag + ' — ' + cl.title, '');
+    setLive('증거 확보! ' + cl.title + '. ' + cl.desc);
+    if (state.found.size === c.clues.length) {
+      state.finished = true;
+      stopTimer();
+      state.solveTimer = setTimeout(finishSolved, prefersReducedMotion() ? 60 : 650);
+    }
+  }
+
+  function handleMiss(x, y) {
+    if (state.screen !== 'game' || state.finished) return;
+    if (state.mistakes >= MAX_MISTAKES) return;
+    state.mistakes++;
+    renderHearts(true);
+    var frame = $('#photo-frame');
+    frame.classList.remove('shake');
+    void frame.offsetWidth;
+    frame.classList.add('shake');
+    drawMissMark(x, y);
+    var left = MAX_MISTAKES - state.mistakes;
+    setStatus('앗, 이곳엔 단서가 없어요. 실수 기회가 ' + left + '번 남았어요.', '');
+    setLive('앗, 단서가 아니에요. 실수 기회가 ' + left + '번 남았어요.');
+    if (state.mistakes >= MAX_MISTAKES) {
+      state.finished = true;
+      stopTimer();
+      state.failTimer = setTimeout(finishFailed, prefersReducedMotion() ? 60 : 520);
+    }
+  }
+
+  function drawFoundMark(cl, n) {
+    var svg = $('#scene-wrap svg');
+    var g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'found-mark');
+    g.setAttribute('data-found', cl.id);
+    var r = cl.r + 4;
+    var bx = cl.x + r * 0.72, by = cl.y - r * 0.72;
+    bx = Math.max(18, Math.min(782, bx));
+    by = Math.max(18, Math.min(542, by));
+    g.innerHTML =
+      '<circle cx="' + cl.x + '" cy="' + cl.y + '" r="' + r + '" fill="rgba(255,246,225,.2)" stroke="#fffaf0" stroke-width="9" opacity=".92"></circle>' +
+      '<circle cx="' + cl.x + '" cy="' + cl.y + '" r="' + r + '" fill="none" stroke="#c4553b" stroke-width="5"></circle>' +
+      '<g transform="translate(' + bx + ',' + by + ')">' +
+      '<circle r="17" fill="#c4553b" stroke="#fffaf0" stroke-width="3"></circle>' +
+      '<text text-anchor="middle" y="6.5" font-size="18" font-weight="900" fill="#fffaf0" style="font-family:Georgia,serif">' + n + '</text>' +
+      '</g>';
+    svg.appendChild(g);
+  }
+
+  function drawMissMark(x, y) {
+    var svg = $('#scene-wrap svg');
+    var g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'miss-mark');
+    g.setAttribute('aria-hidden', 'true');
+    g.innerHTML =
+      '<circle cx="' + x + '" cy="' + y + '" r="26" fill="rgba(196,85,59,.16)" stroke="#c4553b" stroke-width="5"></circle>' +
+      '<line x1="' + (x - 13) + '" y1="' + (y - 13) + '" x2="' + (x + 13) + '" y2="' + (y + 13) + '" stroke="#c4553b" stroke-width="7" stroke-linecap="round"></line>' +
+      '<line x1="' + (x + 13) + '" y1="' + (y - 13) + '" x2="' + (x - 13) + '" y2="' + (y + 13) + '" stroke="#c4553b" stroke-width="7" stroke-linecap="round"></line>';
+    svg.appendChild(g);
+    setTimeout(function () { if (g.parentNode) g.parentNode.removeChild(g); }, 720);
+  }
+
+  function showStamp() {
+    var stamp = $('#stamp');
+    stamp.classList.remove('show');
+    void stamp.offsetWidth;
+    stamp.classList.add('show');
+  }
+
+  /* ───────── hearts / clue list / hint ───────── */
+  function renderHearts(pulse) {
+    var el = $('#hearts');
+    var left = MAX_MISTAKES - state.mistakes;
+    var html = '';
+    for (var i = 0; i < MAX_MISTAKES; i++) {
+      html += '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="' + (i < left ? 'heart-on' : 'heart-off') +
+        '" d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path></svg>';
+    }
+    el.innerHTML = html;
+    el.setAttribute('aria-label', '남은 실수 기회 ' + left + '개');
+    if (pulse) {
+      el.classList.remove('pulse');
+      void el.offsetWidth;
+      el.classList.add('pulse');
+    }
+  }
+
+  function renderClueList(justFoundId) {
+    var c = CASES[state.caseIndex];
+    var ol = $('#clue-list');
+    ol.innerHTML = c.clues.map(function (cl, i) {
+      if (state.found.has(cl.id)) {
+        return '<li class="clue-slot found' + (cl.id === justFoundId ? ' just-found' : '') + '" data-slot="' + cl.id + '">' +
+          '<span class="num" aria-hidden="true">' + (i + 1) + '</span>' +
+          '<div class="slot-body">' +
+          '<p class="slot-tag">' + cl.tag + '</p>' +
+          '<p class="slot-title">' + cl.title + '</p>' +
+          '<p class="slot-desc">' + cl.desc + '</p>' +
+          '</div></li>';
+      }
+      return '<li class="clue-slot" data-slot="' + cl.id + '">' +
+        '<span class="num" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div class="slot-body">' +
+        '<p class="slot-tag">???</p>' +
+        '<p class="slot-title">아직 못 찾은 단서</p>' +
+        '<p class="slot-desc">사진 속에서 이상한 곳을 찾아 눌러 보세요.</p>' +
+        '</div></li>';
+    }).join('');
+    $('#found-count').textContent = state.found.size + ' / ' + c.clues.length;
+  }
+
+  function renderHintBtn() {
+    var btn = $('#btn-hint');
+    var count = $('#hint-count');
+    var label = $('#hint-label');
+    count.textContent = String(state.hintsLeft);
+    if (state.hintClueId) { btn.disabled = true; label.textContent = '힌트 보는 중'; }
+    else if (state.hintsLeft <= 0) { btn.disabled = true; label.textContent = '힌트 다 씀'; }
+    else { btn.disabled = false; label.textContent = '힌트'; }
+  }
+
+  function removeHintRing() {
+    Array.prototype.forEach.call(document.querySelectorAll('#scene-wrap .hint-mark'), function (n) {
+      if (n.parentNode) n.parentNode.removeChild(n);
+    });
+  }
+  function useHint() {
+    if (state.screen !== 'game' || state.finished || state.hintClueId || state.hintsLeft <= 0) return;
+    var c = CASES[state.caseIndex];
+    var cl = null;
+    for (var i = 0; i < c.clues.length; i++) { if (!state.found.has(c.clues[i].id)) { cl = c.clues[i]; break; } }
+    if (!cl) return;
+    state.hintsLeft--;
+    state.hintsUsed++;
+    state.hintClueId = cl.id;
+    removeHintRing();
+    var svg = $('#scene-wrap svg');
+    var g = document.createElementNS(SVG_NS, 'g');
+    g.setAttribute('class', 'hint-mark');
+    g.setAttribute('data-hint', cl.id);
+    g.setAttribute('aria-hidden', 'true');
+    g.innerHTML = '<circle class="hint-ring" cx="' + cl.x + '" cy="' + cl.y + '" r="' + (cl.r + 16) + '"></circle>';
+    svg.appendChild(g);
+    renderHintBtn();
+    setStatus('힌트: ' + cl.hint + ' 근처를 자세히 살펴보세요.', 'info');
+    setLive('힌트: ' + cl.hint + ' 근처를 자세히 살펴보세요.');
+  }
+
+  /* ───────── solved / failed ───────── */
+  function finishSolved() {
+    if (state.screen !== 'game') return;
+    var c = CASES[state.caseIndex];
+    var stars = calcStars(state.mistakes, state.hintsUsed);
+    var time = state.elapsed;
+    state.resultStars = stars;
+    state.resultTime = time;
+
+    var store = loadStore();
+    var prev = store.cases[c.id] || null;
+    var isBetter = !prev ||
+      stars > prev.bestStars ||
+      (stars === prev.bestStars && (time < prev.bestTimeSec ||
+        (time === prev.bestTimeSec && state.mistakes < prev.bestMistakes)));
+    var entry = prev ? {
+      bestStars: prev.bestStars, bestTimeSec: prev.bestTimeSec, bestMistakes: prev.bestMistakes,
+      clears: prev.clears, lastStars: prev.lastStars, lastTimeSec: prev.lastTimeSec, lastSolvedAt: prev.lastSolvedAt
+    } : { bestStars: 0, bestTimeSec: 0, bestMistakes: 0, clears: 0, lastStars: 0, lastTimeSec: 0, lastSolvedAt: '' };
+    if (isBetter) { entry.bestStars = stars; entry.bestTimeSec = time; entry.bestMistakes = state.mistakes; }
+    entry.clears = (prev ? prev.clears : 0) + 1;
+    entry.lastStars = stars;
+    entry.lastTimeSec = time;
+    entry.lastSolvedAt = new Date().toISOString();
+    store.cases[c.id] = entry;
+    saveStore(store);
+    state.newBest = isBetter;
+
+    $('#solved-kicker').textContent = 'CASE CLOSED · 사건 ' + c.no;
+    $('#solved-title').textContent = c.title;
+    $('#solved-stars').innerHTML = [0, 1, 2].map(function (i) {
+      return '<svg viewBox="0 0 24 24" aria-hidden="true"><path class="' + (i < stars ? 'star-on' : 'star-off') +
+        '" d="M12 2.5l2.95 5.98 6.6.96-4.78 4.66 1.13 6.57L12 17.6l-5.9 3.1 1.13-6.57L2.45 9.44l6.55-.96L12 2.5z"></path></svg>';
+    }).join('');
+    $('#solved-stars').setAttribute('aria-label', '별점 ' + stars + '개 (3개 중)');
+    $('#solved-star-text').textContent = stars === 3 ? '완벽한 수사!' : stars === 2 ? '훌륭한 수사!' : '아슬아슬 해결!';
+    $('#solved-time').textContent = fmtTime(time);
+    $('#solved-mistakes').textContent = String(state.mistakes);
+    $('#solved-hints').textContent = String(state.hintsUsed);
+    var bestEl = $('#solved-best');
+    if (isBetter) {
+      bestEl.textContent = prev ? '최고 기록 갱신!' : '첫 해결 기록!';
+      bestEl.className = 'best-tag';
+    } else {
+      bestEl.textContent = '최고 기록 ' + starStr(entry.bestStars) + ' · ' + fmtTime(entry.bestTimeSec);
+      bestEl.className = 'best-tag plain';
+    }
+    $('#solved-evidence').innerHTML = c.clues.map(function (cl, i) {
+      return '<li class="evidence-item"><span class="seal" aria-hidden="true">' + (i + 1) + '</span>' +
+        '<div><h4><span>증거 ' + (i + 1) + ' · ' + cl.tag + '</span>' + cl.title + '</h4>' +
+        '<p>' + cl.desc + '</p></div></li>';
+    }).join('');
+    var nextBtn = $('#btn-next');
+    if (state.caseIndex < CASES.length - 1) {
+      nextBtn.hidden = false;
+      nextBtn.textContent = '다음 사건 →';
+    } else {
+      nextBtn.hidden = true;
+    }
+    showScreen('screen-solved');
+    window.scrollTo(0, 0);
+    setLive('사건 해결! 별점 ' + stars + '개, 수사 시간 ' + fmtTime(time) + '. ' + $('#solved-star-text').textContent);
+  }
+
+  function finishFailed() {
+    if (state.screen !== 'game') return;
+    var c = CASES[state.caseIndex];
+    $('#failed-kicker').textContent = 'CASE OPEN · 사건 ' + c.no;
+    $('#failed-title').textContent = c.title;
+    $('#failed-found').textContent = '확보한 단서 ' + state.found.size + ' / ' + c.clues.length;
+    showScreen('screen-failed');
+    window.scrollTo(0, 0);
+    setLive('실수 기회를 모두 썼어요. 다시 수사해 보세요.');
+  }
+
+  /* ───────── copy result ───────── */
+  function buildResultText() {
+    var c = CASES[state.caseIndex];
+    var stars = state.resultStars, time = state.resultTime;
+    var store = loadStore();
+    var rec = store.cases[c.id];
+    var lines = [];
+    lines.push('🔍 픽셀 수사대 — 사건 파일');
+    lines.push('사건 ' + c.no + '. ' + c.title);
+    lines.push('별점 ' + starStr(stars) + ' (' + stars + '/3) · 수사 시간 ' + fmtTime(time) + ' · 실수 ' + state.mistakes + '회 · 힌트 ' + state.hintsUsed + '회');
+    lines.push('');
+    lines.push('[확보한 증거]');
+    for (var i = 0; i < c.clues.length; i++) {
+      var cl = c.clues[i];
+      lines.push((i + 1) + '. ' + cl.title + ' — ' + cl.desc);
+    }
+    lines.push('');
+    if (rec) lines.push('수사 기록: 최고 ' + starStr(rec.bestStars) + ' (' + fmtTime(rec.bestTimeSec) + ') · ' + rec.clears + '회 해결');
+    lines.push(LIVE_URL);
+    return lines.join('\n');
+  }
+
+  function copyWithFallback(text) {
+    return new Promise(function (resolve) {
+      var done = false;
+      function finish(ok) { if (!done) { done = true; resolve(ok); } }
+      try {
+        if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+          navigator.clipboard.writeText(text).then(function () { finish(true); }, function () { finish(fallback()); });
+          setTimeout(function () { if (!done) finish(fallback()); }, 1500);
+          return;
+        }
+      } catch (e) { /* fall through */ }
+      finish(fallback());
+
+      function fallback() {
+        try {
+          var ta = document.createElement('textarea');
+          ta.value = text;
+          ta.setAttribute('readonly', '');
+          ta.setAttribute('aria-hidden', 'true');
+          ta.style.position = 'fixed';
+          ta.style.top = '0';
+          ta.style.left = '-9999px';
+          ta.style.opacity = '0';
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          ta.setSelectionRange(0, text.length);
+          var ok = document.execCommand('copy');
+          document.body.removeChild(ta);
+          return !!ok;
+        } catch (e) { return false; }
+      }
+    });
+  }
+
+  function copyResult() {
+    var text = buildResultText();
+    copyWithFallback(text).then(function (ok) {
+      if (ok) {
+        showToast('사건 파일 결과를 복사했어요!');
+        setLive('사건 파일 결과를 복사했어요.');
+      } else {
+        showToast('복사가 안 됐어요. 잠시 후 다시 눌러 주세요.');
+        setLive('복사가 안 됐어요.');
+      }
+    });
+  }
+
+  /* ───────── reset records (two-step) ───────── */
+  var resetArmed = false, resetTimer = null;
+  function onResetClick() {
+    var btn = $('#btn-reset-records');
+    if (!resetArmed) {
+      resetArmed = true;
+      btn.classList.add('confirm');
+      btn.textContent = '정말 지울까요? 한 번 더 눌러 주세요';
+      if (resetTimer) clearTimeout(resetTimer);
+      resetTimer = setTimeout(function () {
+        resetArmed = false;
+        btn.classList.remove('confirm');
+        btn.textContent = '수사 기록 모두 지우기';
+      }, 4000);
+      return;
+    }
+    if (resetTimer) clearTimeout(resetTimer);
+    resetArmed = false;
+    btn.classList.remove('confirm');
+    btn.textContent = '수사 기록 모두 지우기';
+    try { localStorage.removeItem(STORE_KEY); } catch (e) { /* ignore */ }
+    renderTitle();
+    showToast('수사 기록을 모두 지웠어요.');
+    setLive('수사 기록을 모두 지웠어요.');
+  }
+
+  /* ───────── init ───────── */
+  function init() {
+    renderTitle();
+    showScreen('screen-title');
+    $('#btn-back').addEventListener('click', backToTitle);
+    $('#btn-hint').addEventListener('click', useHint);
+    $('#btn-copy').addEventListener('click', copyResult);
+    $('#btn-next').addEventListener('click', function () {
+      if (state.caseIndex < CASES.length - 1) openCase(state.caseIndex + 1);
+      else backToTitle();
+    });
+    $('#btn-solved-home').addEventListener('click', backToTitle);
+    $('#btn-failed-home').addEventListener('click', backToTitle);
+    $('#btn-retry').addEventListener('click', function () { openCase(state.caseIndex); });
+    $('#btn-reset-records').addEventListener('click', onResetClick);
+  }
+
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
+  else init();
+})();
+
+</script>
+</body>
+</html>
