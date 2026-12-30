@@ -2,14 +2,14 @@
 """픽셀 수사대 — E2E 검증 (Playwright, 데스크톱 1440×900 + 모바일 390×844)
 
 실행:
-    python3 work/pixel-detective/test_e2e.py
+    python3 test_e2e.py
 
 라이브 스모크(배포 후):
-    LIVE_URL=https://zciop.github.io/pixel-detective/ python3 work/pixel-detective/test_e2e.py --live
+    LIVE_URL=https://zciop.github.io/pixel-detective/ python3 test_e2e.py --live
 
 산출물:
-    work/pixel-detective/test-results.json
-    downloads/pixel-detective-shots/*.png
+    test-results.json
+    test-artifacts/screenshots/*.png  (PIXEL_DETECTIVE_SHOTS_DIR 로 변경 가능)
 """
 from __future__ import annotations
 
@@ -21,21 +21,10 @@ import sys
 import traceback
 
 HERE = pathlib.Path(__file__).resolve().parent
-ROOT = HERE.parent.parent
 HTML_PATH = HERE / "index.html"
-SHOTS_DIR = pathlib.Path(os.environ.get("PIXEL_DETECTIVE_SHOTS_DIR", str(ROOT / "downloads" / "pixel-detective-shots")))
+SHOTS_DIR = pathlib.Path(os.environ.get("PIXEL_DETECTIVE_SHOTS_DIR", str(HERE / "test-artifacts" / "screenshots")))
 LIVE_URL = os.environ.get("LIVE_URL", "https://zciop.github.io/pixel-detective/").rstrip("/") + "/"
 STORE_KEY = "pixel-detective.v1"
-
-# 이 실행 환경에는 Chromium 런타임 라이브러리가 따로 풀려 있다. 일반 PC에는 없어도 된다.
-_LOCAL_LIBS = ROOT / ".browser-libs"
-if _LOCAL_LIBS.exists():
-    _lib_paths = [
-        str(_LOCAL_LIBS / "usr" / "lib" / "x86_64-linux-gnu"),
-        str(_LOCAL_LIBS / "lib" / "x86_64-linux-gnu"),
-    ]
-    _cur = os.environ.get("LD_LIBRARY_PATH", "")
-    os.environ["LD_LIBRARY_PATH"] = ":".join(_lib_paths + ([_cur] if _cur else []))
 
 from playwright.sync_api import sync_playwright  # noqa: E402
 
